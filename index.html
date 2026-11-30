@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Controverse — Débats d'Actualité & Esprit Critique</title>
+    <meta name="description" content="Application mobile d'esprit critique : débats d'actualité sourcés (Pour/Contre), approfondissement et validation mémoire par IA.">
+
+    <!-- Balises PWA pour installation plein écran sur iOS et Android -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Controverse">
+    <meta name="theme-color" content="#f8f7f4" id="meta-theme-color">
+
+    <!-- Polices : Inter (UI ultra-lisible) & Newsreader (Titrage éditorial presse de référence) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Inter', sans-serif;
+        }
+        .editorial-title {
+            font-family: 'Newsreader', Georgia, serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-[#f8f7f4] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-28 transition-colors duration-200 selection:bg-indigo-600 selection:text-white">
+
+    <!-- ========================================================= -->
+    <!-- EN-TÊTE FIXE STYLE ÉDITORIAL MOBILE-FIRST                 -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-30 bg-[#f8f7f4]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-stone-200/90 dark:border-slate-800">
+        <div class="max-w-3xl mx-auto px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+            <!-- Marque & Retour rapide -->
+            <button onclick="switchView('read')" class="flex items-center gap-2.5 min-w-0 text-left group">
+                <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0 group-active:scale-95 transition">
+                    <i data-lucide="scale" class="w-4 h-4"></i>
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="editorial-title font-bold text-lg sm:text-xl tracking-tight leading-none">Controverse</h1>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">Débats sourcés & Mémoire</p>
+                </div>
+            </button>
+
+            <!-- Actions d'en-tête ergonomiques -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <!-- Catalogue & Score de maîtrise -->
+                <button onclick="openTopicsModal()" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-stone-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-stone-200 dark:border-slate-800 text-xs font-bold shadow-sm transition" title="Catalogue et progression">
+                    <i data-lucide="award" class="w-3.5 h-3.5 text-amber-500"></i>
+                    <span id="mastered-counter">0/4</span>
+                </button>
+
+                <!-- Bouton Clé IA Mobile (Hybride Canvas + Smartphone) -->
+                <button onclick="openApiKeyModal()" id="header-ai-key-btn" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-stone-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-stone-200 dark:border-slate-800 text-xs font-semibold shadow-sm transition" title="Configurer l'IA pour mobile">
+                    <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <i data-lucide="settings" class="w-3.5 h-3.5 text-slate-600 dark:text-slate-300"></i>
+                    <span class="hidden md:inline" id="ai-status-short">Clé IA</span>
+                </button>
+
+                <!-- Bouton Installer PWA -->
+                <button onclick="openInstallModal()" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 text-xs font-semibold transition" title="Installer sur mon téléphone">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Installer</span>
+                </button>
+
+                <!-- Thème Clair / Sombre -->
+                <button onclick="toggleTheme()" class="p-2 rounded-xl bg-white hover:bg-stone-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-stone-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 transition" aria-label="Thème clair ou sombre">
+                    <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden"></i>
+                    <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- CONTENEUR PRINCIPAL                                       -->
+    <!-- ========================================================= -->
+    <main class="max-w-3xl mx-auto px-3.5 sm:px-4 pt-4 space-y-5">
+
+        <!-- Barre supérieure d'exploration : Tirer au hasard / Nouveau débat IA / Catalogue -->
+        <section id="top-action-bar" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button onclick="drawRandomTopic()" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 font-bold text-xs sm:text-sm shadow-sm active:scale-[0.98] transition">
+                <span>🎲</span>
+                <span>Tirer au hasard</span>
+            </button>
+
+            <button onclick="openNewDebateModal()" id="btn-open-ai-debate" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-xs sm:text-sm shadow-sm active:scale-[0.98] transition">
+                <span>✨</span>
+                <span>Nouveau débat IA</span>
+            </button>
+
+            <button onclick="openTopicsModal()" class="col-span-2 sm:col-span-1 flex items-center justify-center gap-2 py-2.5 sm:py-3 px-3 rounded-2xl bg-white hover:bg-stone-100 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm border border-stone-200 dark:border-slate-800 shadow-sm active:scale-[0.98] transition">
+                <i data-lucide="library" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                <span>Tous les sujets (<span id="total-topics-count">4</span>)</span>
+            </button>
+        </section>
+
+        <!-- Loader pendant la création d'un nouveau débat IA -->
+        <section id="ai-debate-loader" class="hidden rounded-3xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900/60 p-6 text-center space-y-3 shadow-sm animate-fade-up">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="font-bold text-base">Rédaction du dossier contradictoire en cours…</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                    Extraction de 3 arguments Pour, 3 arguments Contre avec experts, interviews datées, chiffres clés et zone de nuance.
+                </p>
+            </div>
+        </section>
+
+        <!-- CARTE ÉDITORIALE DU SUJET ACTUEL -->
+        <section id="topic-hero" class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="topic-category" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-stone-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-stone-200/80 dark:border-slate-700">
+                        Technologie & Travail
+                    </span>
+                    <span id="topic-ai-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300">
+                        ✨ Dossier IA
+                    </span>
+                </div>
+                <span id="topic-status-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                    À valider
+                </span>
+            </div>
+
+            <div class="space-y-2.5">
+                <h2 id="topic-question" class="editorial-title text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                    Est-ce que l'IA va remplacer l'humain ?
+                </h2>
+                <p id="topic-context" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    L'essor fulgurant des modèles génératifs et des agents autonomes bouleverse le travail intellectuel. Entre automatisation rapide des cols blancs et promesse d'intelligence augmentée, chercheurs et économistes s'opposent.
+                </p>
+            </div>
+
+            <!-- BOUTON PHARE : APPROFONDIR LE SUJET (masqué automatiquement pendant le quiz anti-triche) -->
+            <div id="hero-deepdive-bar" class="pt-1 flex flex-wrap items-center justify-between gap-2.5 border-t border-stone-100 dark:border-slate-800/80">
+                <button onclick="toggleDeepDiveView()" id="btn-hero-deepdive" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 text-indigo-800 dark:text-indigo-200 font-bold text-xs sm:text-sm border border-indigo-200/80 dark:border-indigo-800/70 active:scale-[0.99] transition">
+                    <span>🔍</span>
+                    <span id="btn-hero-deepdive-label">Approfondir le sujet (Chiffres, Nuances, Sources & IA)</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 shrink-0"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VUE 1 : DOSSIER DE LECTURE (3 POUR / 3 CONTRE SOURCÉS)     -->
+        <!-- ========================================================= -->
+        <section id="view-read" class="space-y-4 animate-fade-up">
+            <!-- Barre de progression de lecture + filtres tactiles -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/80 dark:bg-slate-900/70 p-3 rounded-2xl border border-stone-200/80 dark:border-slate-800">
+                <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 px-1">
+                    <i data-lucide="book-open-check" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                    <span>Mémorisez les <strong>6 thèses</strong> (<strong id="memorized-count">0</strong>/6 cochées) avant le quiz.</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1 bg-stone-100 dark:bg-slate-800 p-1 rounded-xl shrink-0">
+                    <button onclick="setArgFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm">
+                        Tous (6)
+                    </button>
+                    <button onclick="setArgFilter('pro')" id="filter-pro" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-800 dark:text-emerald-400 transition">
+                        Pour (3)
+                    </button>
+                    <button onclick="setArgFilter('con')" id="filter-con" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-800 dark:text-amber-400 transition">
+                        Contre (3)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Colonne Arguments POUR -->
+            <div id="section-pros" class="space-y-3">
+                <div class="flex items-center gap-2 px-1 pt-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+                        Arguments POUR (3 prises de position sourcées)
+                    </h3>
+                </div>
+                <div id="pros-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Colonne Arguments CONTRE -->
+            <div id="section-cons" class="space-y-3 pt-2">
+                <div class="flex items-center gap-2 px-1 pt-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-400">
+                        Arguments CONTRE (3 prises de position sourcées)
+                    </h3>
+                </div>
+                <div id="cons-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VUE 2 : MODULE COMPLET "🔍 APPROFONDIR LE SUJET"           -->
+        <!-- ========================================================= -->
+        <section id="view-deepdive" class="hidden space-y-4 animate-fade-up">
+            <!-- Barre de retour vers les arguments + sous-onglets des 4 volets -->
+            <div class="rounded-3xl bg-indigo-950 text-white p-4 sm:p-5 space-y-4 shadow-md">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🔍</span>
+                        <div>
+                            <h3 class="font-extrabold text-base sm:text-lg leading-tight">Approfondir le débat</h3>
+                            <p class="text-xs text-indigo-200">Données factuelles, zone grise, sources originales & assistant IA</p>
+                        </div>
+                    </div>
+                    <button onclick="switchView('read')" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        <span>Arguments</span>
+                    </button>
+                </div>
+
+                <!-- Navigation tactile entre les 4 volets -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-indigo-900/60 p-1.5 rounded-2xl">
+                    <button onclick="setDeepTab('stats')" id="deeptab-btn-stats" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-white text-indigo-950 shadow-sm transition text-center">
+                        📊 Chiffres clés
+                    </button>
+                    <button onclick="setDeepTab('nuance')" id="deeptab-btn-nuance" class="py-2 px-2.5 rounded-xl text-xs font-semibold text-indigo-100 hover:bg-white/10 transition text-center">
+                        ⚖️ Zone grise
+                    </button>
+                    <button onclick="setDeepTab('sources')" id="deeptab-btn-sources" class="py-2 px-2.5 rounded-xl text-xs font-semibold text-indigo-100 hover:bg-white/10 transition text-center">
+                        🔗 Vraies sources
+                    </button>
+                    <button onclick="setDeepTab('ask')" id="deeptab-btn-ask" class="py-2 px-2.5 rounded-xl text-xs font-semibold text-indigo-100 hover:bg-white/10 transition text-center">
+                        💬 Question IA
+                    </button>
+                </div>
+            </div>
+
+            <!-- VOLET A : 📊 Contexte & Chiffres clés -->
+            <div id="deeptab-panel-stats" class="space-y-3.5 animate-fade-up">
+                <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-5 space-y-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="font-extrabold text-base flex items-center gap-2">
+                            <span>📊</span> Repères factuels & Ordres de grandeur
+                        </h4>
+                    </div>
+                    <p id="deep-stakes-text" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed bg-stone-50 dark:bg-slate-950 p-4 rounded-2xl border border-stone-200/70 dark:border-slate-800"></p>
+                    <div id="deep-figures-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+
+            <!-- VOLET B : ⚖️ Au-delà du Pour/Contre (La zone grise) -->
+            <div id="deeptab-panel-nuance" class="hidden space-y-3.5 animate-fade-up">
+                <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-5 space-y-4 shadow-sm">
+                    <div>
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-violet-100 dark:bg-violet-950 text-violet-800 dark:text-violet-300 text-[11px] font-extrabold uppercase tracking-wider mb-2">
+                            Dépasser le clivage binaire
+                        </span>
+                        <h4 class="editorial-title font-bold text-xl text-slate-900 dark:text-white">
+                            Ce sur quoi les experts se rejoignent sous conditions
+                        </h4>
+                    </div>
+                    <p id="deep-greyzone-intro" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+                    <div id="deep-compromises-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <!-- VOLET C : 🔗 Vérifier & Explorer les sources originales en 1 clic -->
+            <div id="deeptab-panel-sources" class="hidden space-y-3.5 animate-fade-up">
+                <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-5 space-y-3 shadow-sm">
+                    <h4 class="font-extrabold text-base flex items-center gap-2">
+                        <span>🔗</span> Explorer les 6 interventions originales
+                    </h4>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                        Vérifiez par vous-même le contexte exact de chaque argument : ouvrez directement l'interview vidéo sur YouTube, la couverture presse sur Google Actualités ou les travaux académiques sur Google Scholar.
+                    </p>
+                    <div id="deep-sources-cards" class="space-y-3 pt-1"></div>
+                </div>
+            </div>
+
+            <!-- VOLET D : 💬 Poser une question à l'IA sur ce débat -->
+            <div id="deeptab-panel-ask" class="hidden space-y-3.5 animate-fade-up">
+                <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-5 space-y-4 shadow-sm">
+                    <div>
+                        <h4 class="font-extrabold text-base flex items-center gap-2">
+                            <span>💬</span> Creuser ce débat avec l'IA
+                        </h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            Touchez une question rapide ou posez la vôtre pour éclaircir une notion technique, historique ou juridique.
+                        </p>
+                    </div>
+
+                    <!-- 3 boutons de questions suggérées en 1 clic -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="askSuggestedQuestion('Quels sont les meilleurs exemples concrets ou historiques liés à ce débat ?')" class="text-left text-xs font-semibold px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900 text-indigo-800 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800 transition">
+                            🏛️ Quels exemples concrets historiques ?
+                        </button>
+                        <button onclick="askSuggestedQuestion('Explique-moi simplement le cœur de l\'argument économique des deux camps.')" class="text-left text-xs font-semibold px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900 text-indigo-800 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800 transition">
+                            💡 Explique l'argument économique simplement
+                        </button>
+                        <button onclick="askSuggestedQuestion('Quelle est exactement la situation actuelle et la législation en France sur ce sujet ?')" class="text-left text-xs font-semibold px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900 text-indigo-800 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800 transition">
+                            🇫🇷 Quelle est la situation en France ?
+                        </button>
+                    </div>
+
+                    <!-- Fil de discussion du sujet -->
+                    <div id="deep-qa-thread" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+                        <div class="rounded-2xl bg-stone-50 dark:bg-slate-950 border border-stone-200/80 dark:border-slate-800 p-3.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                            Posez une question ci-dessous ou cliquez sur l'une des suggestions pour obtenir un éclairage neutre et sourcé sur ce dossier.
+                        </div>
+                    </div>
+
+                    <!-- Champ de saisie libre -->
+                    <form onsubmit="handleCustomQuestionSubmit(event)" class="flex items-center gap-2 pt-1">
+                        <input id="deep-qa-input" type="text" placeholder="Ex : Que répond Yann LeCun à Geoffrey Hinton ?" class="flex-1 rounded-2xl bg-stone-50 dark:bg-slate-950 border border-stone-200 dark:border-slate-700 px-4 py-3 text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" id="btn-send-qa" class="p-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shrink-0 shadow-sm active:scale-95 transition" aria-label="Envoyer la question">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VUE 3 : QUIZ DE MÉMOIRE ACTIVE (ANTI-TRICHE SUR 6 POINTS) -->
+        <!-- ========================================================= -->
+        <section id="view-quiz" class="hidden space-y-5 animate-fade-up">
+            <!-- Bandeau Cours Masqué -->
+            <div class="rounded-3xl bg-slate-900 dark:bg-indigo-950/80 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <div class="p-2.5 rounded-2xl bg-white/10 text-amber-300 shrink-0 mt-0.5">
+                        <i data-lucide="eye-off" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base">Arguments masqués — Quiz de mémoire active (6 pts)</h3>
+                        <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                            Restituez avec vos propres mots l'idée essentielle des <strong>3 arguments POUR</strong> et des <strong>3 arguments CONTRE</strong>. Validation du sujet dès <strong>5/6</strong> !
+                        </p>
+                    </div>
+                </div>
+                <button onclick="openModal('modal-abandon-quiz')" class="self-start sm:self-center shrink-0 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Relire le cours</span>
+                </button>
+            </div>
+
+            <!-- Choix du mode de saisie -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Format de réponse :</span>
+                <div class="inline-flex bg-stone-200/80 dark:bg-slate-800 p-1 rounded-xl">
+                    <button onclick="setQuizInputMode('structured')" id="mode-btn-structured" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition">
+                        6 champs guidés (3 Pour / 3 Contre)
+                    </button>
+                    <button onclick="setQuizInputMode('free')" id="mode-btn-free" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">
+                        Résumé libre en un bloc
+                    </button>
+                </div>
+            </div>
+
+            <!-- Saisie Guidée : 3 Pour + 3 Contre -->
+            <div id="quiz-structured-inputs" class="space-y-4">
+                <div class="rounded-3xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/90 dark:border-emerald-900/50 p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center">+</span>
+                        <h4 class="font-bold text-sm text-emerald-950 dark:text-emerald-300">Restituez les 3 arguments POUR</h4>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-emerald-800 dark:text-emerald-400 mb-1">Argument POUR n°1</label>
+                            <textarea id="pro-input-0" rows="2" oninput="saveDraft()" placeholder="Quelle est la 1re idée clé favorable à cette thèse ?" class="w-full rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 px-3.5 py-2.5 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-emerald-800 dark:text-emerald-400 mb-1">Argument POUR n°2</label>
+                            <textarea id="pro-input-1" rows="2" oninput="saveDraft()" placeholder="Quelle est la 2e idée clé POUR ?" class="w-full rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 px-3.5 py-2.5 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-emerald-800 dark:text-emerald-400 mb-1">Argument POUR n°3</label>
+                            <textarea id="pro-input-2" rows="2" oninput="saveDraft()" placeholder="Quelle est la 3e idée clé POUR ?" class="w-full rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 px-3.5 py-2.5 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rounded-3xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/90 dark:border-amber-900/50 p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-amber-600 text-white text-xs font-extrabold flex items-center justify-center">−</span>
+                        <h4 class="font-bold text-sm text-amber-950 dark:text-amber-300">Restituez les 3 arguments CONTRE</h4>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-amber-800 dark:text-amber-400 mb-1">Argument CONTRE n°1</label>
+                            <textarea id="con-input-0" rows="2" oninput="saveDraft()" placeholder="Quelle est la 1re idée clé opposée à cette thèse ?" class="w-full rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/70 px-3.5 py-2.5 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-amber-800 dark:text-amber-400 mb-1">Argument CONTRE n°2</label>
+                            <textarea id="con-input-1" rows="2" oninput="saveDraft()" placeholder="Quelle est la 2e idée clé CONTRE ?" class="w-full rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/70 px-3.5 py-2.5 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-amber-800 dark:text-amber-400 mb-1">Argument CONTRE n°3</label>
+                            <textarea id="con-input-2" rows="2" oninput="saveDraft()" placeholder="Quelle est la 3e idée clé CONTRE ?" class="w-full rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/70 px-3.5 py-2.5 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saisie Libre en un seul bloc -->
+            <div id="quiz-free-input" class="hidden rounded-3xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+                <label for="free-summary-textarea" class="block font-bold text-sm">
+                    Rédigez votre synthèse complète (3 arguments Pour et 3 arguments Contre) :
+                </label>
+                <textarea id="free-summary-textarea" rows="10" oninput="saveDraft()" placeholder="Arguments POUR :&#10;- ...&#10;- ...&#10;- ...&#10;&#10;Arguments CONTRE :&#10;- ...&#10;- ...&#10;- ..." class="w-full rounded-2xl bg-stone-50 dark:bg-slate-950 border border-stone-200 dark:border-slate-800 px-4 py-3 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VUE 4 : RÉSULTATS DÉTAILLÉS DE LA CORRECTION IA           -->
+        <!-- ========================================================= -->
+        <section id="view-results" class="hidden space-y-5 animate-fade-up">
+            <div id="result-summary-card" class="rounded-3xl p-6 border shadow-sm space-y-4">
+                <div class="flex items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <span id="result-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide">
+                            Sujet Validé
+                        </span>
+                        <h3 id="result-title" class="editorial-title text-2xl sm:text-3xl font-bold">Excellente maîtrise !</h3>
+                    </div>
+                    <div class="w-20 h-20 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 flex flex-col items-center justify-center shrink-0 shadow-sm">
+                        <span id="result-score-number" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">6/6</span>
+                        <span class="text-[10px] uppercase font-bold text-slate-400">Points</span>
+                    </div>
+                </div>
+                <p id="result-global-comment" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"></p>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500 dark:text-slate-400">
+                    <span>Seuil de validation : <strong>5 / 6 minimum</strong></span>
+                    <span id="result-grader-source" class="font-medium"></span>
+                </div>
+            </div>
+
+            <!-- Bouton mis en avant après le quiz pour Approfondir le sujet -->
+            <button onclick="openDeepDiveFromResults()" class="w-full py-3.5 px-5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900 text-indigo-800 dark:text-indigo-200 font-bold text-sm border border-indigo-200 dark:border-indigo-800 flex items-center justify-center gap-2 shadow-sm transition">
+                <span>🔍</span>
+                <span>Approfondir ce sujet (Chiffres clés, Zone grise, Interviews & IA)</span>
+            </button>
+
+            <!-- Détail argument par argument -->
+            <div class="space-y-3">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
+                    Bilan détaillé des 6 arguments (retenu vs manquant)
+                </h4>
+                <div id="result-breakdown-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Actions post-quiz -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                <button onclick="switchView('quiz')" class="py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                    <span>Améliorer mon résumé</span>
+                </button>
+                <button onclick="switchView('read')" class="py-3 px-4 rounded-2xl bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold text-sm border border-stone-200 dark:border-slate-800 flex items-center justify-center gap-2 transition">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>Revoir les fiches</span>
+                </button>
+                <button onclick="drawRandomTopic()" class="py-3 px-4 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                    <span>🎲</span>
+                    <span>Débat suivant</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- BARRE D'ACTION FIXE EN BAS (ERGONOMIE AU POUCE)           -->
+    <!-- ========================================================= -->
+    <div id="bottom-action-bar" class="fixed bottom-0 inset-x-0 z-20 bg-[#f8f7f4]/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-stone-200 dark:border-slate-800 p-3 sm:p-4">
+        <div class="max-w-3xl mx-auto flex items-center gap-2.5">
+            <!-- Mode Lecture / Approfondissement : Passer au Quiz -->
+            <button id="btn-start-quiz" onclick="switchView('quiz')" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-center gap-2.5 active:scale-[0.99] transition">
+                <i data-lucide="brain" class="w-5 h-5"></i>
+                <span>Passer au Quiz (6 points)</span>
+            </button>
+
+            <!-- Mode Quiz : Lancer la correction IA -->
+            <button id="btn-submit-quiz" onclick="submitQuizForGrading()" class="hidden w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm sm:text-base shadow-md items-center justify-center gap-2.5 active:scale-[0.99] transition">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                <span>Valider et corriger mon résumé (sur 6)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALE 1 : ✨ NOUVEAU DÉBAT IA (ALÉATOIRE OU SUJET LIBRE)  -->
+    <!-- ========================================================= -->
+    <div id="modal-new-debate" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-stone-200 dark:border-slate-800 max-h-[90vh] flex flex-col shadow-2xl animate-fade-up">
+            <div class="p-5 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl">✨</span>
+                    <div>
+                        <h3 class="font-extrabold text-base sm:text-lg">Générer un nouveau débat IA</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">3 Pour & 3 Contre sourcés + dossier d'approfondissement</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-new-debate')" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5">
+                <!-- Option 1 : Surprise totale d'actualité -->
+                <div class="rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-indigo-950/50 dark:to-violet-950/40 border border-indigo-200/80 dark:border-indigo-800/70 p-4 space-y-3">
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-sm text-indigo-950 dark:text-indigo-200">🎲 Sujet d'actualité surprise</h4>
+                        <p class="text-xs text-indigo-900/75 dark:text-indigo-300/80">
+                            L'IA tire au sort un grand débat contemporain (société, géopolitique, économie, bioéthique, numérique, écologie…) différent de votre catalogue.
+                        </p>
+                    </div>
+                    <button onclick="generateAIDebate('')" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                        <i data-lucide="shuffle" class="w-4 h-4"></i>
+                        <span>Générer un débat d'actualité au hasard</span>
+                    </button>
+                </div>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-stone-200 dark:border-slate-800"></div>
+                    <span class="shrink-0 mx-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">ou choisir un thème</span>
+                    <div class="flex-grow border-t border-stone-200 dark:border-slate-800"></div>
+                </div>
+
+                <!-- Option 2 : Thème ou question personnalisée -->
+                <form onsubmit="handleCustomDebateForm(event)" class="space-y-3">
+                    <label for="custom-debate-input" class="block font-bold text-sm">
+                        ✍️ Saisissez une question ou un thème précis :
+                    </label>
+                    <input id="custom-debate-input" type="text" placeholder="Ex : Fin des voitures thermiques en 2035, Revenu universel..." class="w-full rounded-2xl bg-stone-50 dark:bg-slate-950 border border-stone-200 dark:border-slate-700 px-4 py-3 text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+                    <!-- Suggestions rapides en 1 clic -->
+                    <div class="flex flex-wrap gap-1.5 pt-0.5">
+                        <button type="button" onclick="fillCustomDebate('Faut-il instaurer un revenu universel de base ?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">Revenu universel</button>
+                        <button type="button" onclick="fillCustomDebate('Faut-il interdire les jets privés et vols courts ?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">Aviation & climat</button>
+                        <button type="button" onclick="fillCustomDebate('Le télétravail massif est-il bénéfique pour l\'économie ?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">Télétravail</button>
+                        <button type="button" onclick="fillCustomDebate('Faut-il légaliser l\'aide active à mourir ?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">Fin de vie</button>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>Créer ce dossier sur-mesure</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALE 2 : ⚙️ CLÉ IA MOBILE (HYBRIDE CANVAS + SMARTPHONE) -->
+    <!-- ========================================================= -->
+    <div id="modal-apikey" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-stone-200 dark:border-slate-800 max-h-[90vh] flex flex-col shadow-2xl animate-fade-up">
+            <div class="p-5 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <i data-lucide="key-round" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-base sm:text-lg">⚙️ Clé IA Mobile</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Utiliser l'IA à 100 % sur votre téléphone</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-apikey')" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 text-sm">
+                <!-- Badge d'état en direct -->
+                <div id="apikey-modal-status-banner" class="rounded-2xl p-3.5 border flex items-start gap-3"></div>
+
+                <!-- Explication claire du mode hybride -->
+                <div class="rounded-2xl bg-stone-50 dark:bg-slate-950 border border-stone-200 dark:border-slate-800 p-4 space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p><strong>Comment fonctionne l'IA sur votre téléphone ?</strong></p>
+                    <ul class="list-disc list-inside space-y-1.5">
+                        <li><strong>Dans l'aperçu Gemini (web ou appli mobile Gemini) :</strong> tout fonctionne immédiatement sans clé à saisir.</li>
+                        <li><strong>En application autonome installée sur votre téléphone :</strong> collez ci-dessous une clé API gratuite <em>Google AI Studio</em> pour débloquer la création illimitée de débats, la correction IA et les questions d'approfondissement partout !</li>
+                    </ul>
+                </div>
+
+                <!-- Formulaire de clé locale -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="mobile-apikey-input" class="font-bold text-xs uppercase tracking-wider text-slate-500">Votre clé API Gemini (Google AI Studio)</label>
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1">
+                            <span>Obtenir une clé gratuite</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                    <div class="relative">
+                        <input id="mobile-apikey-input" type="password" placeholder="AIzaSy..." class="w-full rounded-2xl bg-stone-50 dark:bg-slate-950 border border-stone-200 dark:border-slate-700 pl-4 pr-11 py-3 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white p-1">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-400 flex items-center gap-1">
+                        <i data-lucide="lock" class="w-3 h-3 shrink-0"></i>
+                        Stockée uniquement dans la mémoire privée (`localStorage`) de votre téléphone.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="saveMobileApiKey()" id="btn-save-apikey" class="col-span-2 sm:col-span-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Enregistrer & Tester</span>
+                    </button>
+                    <button onclick="clearMobileApiKey()" class="col-span-2 sm:col-span-1 py-3 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Effacer la clé mobile</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALE 3 : CATALOGUE DES SUJETS & HISTORIQUE              -->
+    <!-- ========================================================= -->
+    <div id="modal-topics" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full max-w-xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-stone-200 dark:border-slate-800 max-h-[85vh] flex flex-col shadow-2xl animate-fade-up">
+            <div class="p-5 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="font-extrabold text-lg">Catalogue des controverses</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Vos débats pré-chargés et générés par l'IA</p>
+                </div>
+                <button onclick="closeModal('modal-topics')" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="topics-modal-list" class="p-4 overflow-y-auto space-y-2.5"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALE 4 : 📲 INSTALLER SUR MON TÉLÉPHONE                 -->
+    <!-- ========================================================= -->
+    <div id="modal-install" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-stone-200 dark:border-slate-800 max-h-[90vh] flex flex-col shadow-2xl animate-fade-up">
+            <div class="p-5 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <i data-lucide="smartphone" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-base sm:text-lg">📲 Installer sur votre téléphone</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">2 façons simples d'en profiter sur mobile</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-install')" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 text-sm">
+                <button id="btn-native-pwa" onclick="triggerNativeInstall()" class="hidden w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm items-center justify-center gap-2 shadow-sm">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Installer l'application en 1 clic</span>
+                </button>
+
+                <!-- Méthode 1 -->
+                <div class="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/70 p-4 space-y-1.5">
+                    <p class="font-bold text-indigo-950 dark:text-indigo-200">Option A — Sans configuration (Appli Gemini)</p>
+                    <p class="text-xs text-indigo-900/80 dark:text-indigo-300/80 leading-relaxed">
+                        Ouvrez simplement cette conversation dans l'application <strong>Google Gemini</strong> sur iPhone ou Android et lancez l'aperçu : la génération IA fonctionne nativement sans clé !
+                    </p>
+                </div>
+
+                <!-- Méthode 2 -->
+                <div class="rounded-2xl bg-stone-50 dark:bg-slate-950 border border-stone-200 dark:border-slate-800 p-4 space-y-2.5">
+                    <p class="font-bold text-slate-900 dark:text-white">Option B — Icône sur l'écran d'accueil (100 % autonome)</p>
+                    <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <li>Téléchargez le fichier `.html` ci-dessous (ou hébergez-le gratuitement sur Netlify Drop / GitHub Pages pour un raccourci PWA parfait).</li>
+                        <li><strong>Sur iPhone (Safari) :</strong> bouton <em>Partager</em> → <strong>« Sur l'écran d'accueil »</strong>.</li>
+                        <li><strong>Sur Android (Chrome) :</strong> menu <em>⋮</em> → <strong>« Ajouter à l'écran d'accueil »</strong>.</li>
+                        <li>Ouvrez ensuite <strong>⚙️ Clé IA</strong> en haut de l'écran et collez votre clé gratuite Google AI Studio : toutes les fonctions IA marcheront en autonomie totale !</li>
+                    </ol>
+                    <button onclick="downloadStandaloneHTML()" class="w-full mt-2 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                        <i data-lucide="file-down" class="w-4 h-4"></i>
+                        <span>Télécharger Controverse (.html)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALE 5 : CONFIRMATION RETOUR AU COURS PENDANT LE QUIZ   -->
+    <!-- ========================================================= -->
+    <div id="modal-abandon-quiz" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl border border-stone-200 dark:border-slate-800 p-5 space-y-4 shadow-2xl animate-fade-up">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-base">Quitter le quiz et relire ?</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Pour garantir un vrai effort de mémorisation sans triche, votre brouillon actuel sera effacé.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="closeModal('modal-abandon-quiz')" class="py-2.5 px-3 rounded-xl bg-stone-100 dark:bg-slate-800 font-semibold text-xs sm:text-sm">
+                    Continuer le quiz
+                </button>
+                <button onclick="confirmAbandonQuiz()" class="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm">
+                    Relire les fiches
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de notification discret (zéro alert()) -->
+    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl items-center gap-2.5">
+        <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400 dark:text-indigo-600 shrink-0"></i>
+        <span id="toast-message">Notification</span>
+    </div>
+
+    <script>
+        // =====================================================================
+        // CONFIGURATION HYBRIDE DE L'API GEMINI (CANVAS + CLÉ MOBILE)
+        // =====================================================================
+        const apiKey = ""; // Injectée automatiquement dans l'aperçu Gemini Canvas
+        const PRIMARY_MODEL = "gemini-2.5-flash";
+        const FALLBACK_MODEL = "gemini-3-flash-preview";
+
+        const STORAGE_KEYS = {
+            PROGRESS: "controverse_v2_progress",
+            CUSTOM_TOPICS: "controverse_v2_custom_topics",
+            DRAFTS: "controverse_v2_drafts",
+            THEME: "controverse_v2_theme",
+            MOBILE_API_KEY: "controverse_v2_mobile_api_key"
+        };
+
+        // =====================================================================
+        // BANQUE DES 4 DÉBATS PRÉ-CHARGÉS + DONNÉES D'APPROFONDISSEMENT
+        // =====================================================================
+        const INITIAL_TOPICS = [
+            {
+                id: "ia-remplacer-humain",
+                category: "Technologie & Travail",
+                question: "Est-ce que l'IA va remplacer l'humain ?",
+                context: "L'essor fulgurant des modèles génératifs et des agents autonomes bouleverse le travail intellectuel. Entre automatisation rapide des cols blancs et promesse d'intelligence augmentée, les plus grands chercheurs et économistes s'affrontent.",
+                isAI: false,
+                pros: [
+                    {
+                        title: "Menace directe sur la moitié des emplois de bureau débutants",
+                        explanation: "Les modèles d'IA progressent si vite dans l'analyse documentaire, le code et la synthèse qu'ils pourraient supprimer jusqu'à 50 % des postes juniors de cols blancs (droit, finance, conseil, audit, informatique) d'ici cinq ans, risquant de provoquer un choc brutal sur le chômage avant que la société ne s'adapte.",
+                        expert: "Dario Amodei (PDG et cofondateur d'Anthropic)",
+                        media: "Interview accordée au média américain Axios",
+                        date: "Mai 2025"
+                    },
+                    {
+                        title: "Substitution économique par des agents autonomes infatigables",
+                        explanation: "Dès que des agents IA savent raisonner, partager instantanément leurs connaissances en parallèle et travailler 24h/24 pour une fraction d'un salaire, la concurrence pousse les entreprises à remplacer le travail cognitif routinier plutôt qu'à maintenir les effectifs.",
+                        expert: "Geoffrey Hinton (Prix Nobel de physique, pionnier du deep learning)",
+                        media: "Entretien sur BBC Radio 4 et conférences publiques",
+                        date: "Avril 2025"
+                    },
+                    {
+                        title: "Exposition massive de 60 % des emplois dans les économies avancées",
+                        explanation: "Contrairement aux vagues d'automatisation industrielle centrées sur les usines, l'IA touche le cœur des métiers qualifiés : 60 % des emplois des pays développés y sont exposés, et la moitié d'entre eux risquent une substitution partielle ou totale pesant sur les embauches et les salaires.",
+                        expert: "Kristalina Georgieva (Directrice générale du FMI)",
+                        media: "Rapport FMI sur l'IA et Forum économique mondial de Davos",
+                        date: "Janvier 2024"
+                    }
+                ],
+                cons: [
+                    {
+                        title: "Amplificateur de l'intelligence humaine plutôt que remplacement",
+                        explanation: "Dépourvue de sens commun physique, d'intentions propres et d'autonomie morale, l'IA générative ne va pas évincer l'humain mais doter chaque travailleur d'une équipe d'assistants intelligents, démultipliant la créativité scientifique et culturelle.",
+                        expert: "Yann LeCun (Scientifique en chef IA chez Meta, Prix Turing)",
+                        media: "Grand entretien France Inter et tribune dans Le Monde",
+                        date: "Juillet 2025"
+                    },
+                    {
+                        title: "Automatisation réellement rentable limitée à 5 % des tâches sur 10 ans",
+                        explanation: "Une modélisation microéconomique rigoureuse montre que l'IA ne remplacera de façon économiquement rentable qu'environ 5 % de l'ensemble des tâches professionnelles d'ici dix ans, générant un gain de PIB modeste (+0,66 % de productivité totale), loin d'un grand remplacement.",
+                        expert: "Daron Acemoglu (Économiste au MIT, Prix Nobel d'économie 2024)",
+                        media: "Étude « The Simple Macroeconomics of AI » (MIT / NBER)",
+                        date: "Mai 2024"
+                    },
+                    {
+                        title: "Outil statistique sans empathie ni jugement éthique",
+                        explanation: "L'IA reste une mécanique probabiliste incapable de compréhension intime du contexte social, d'empathie réelle ou de responsabilité juridique : ce n'est pas l'IA qui remplacera les humains, mais les professionnels maîtrisant l'IA qui devanceront ceux qui l'ignorent.",
+                        expert: "Luc Julia (Directeur scientifique chez Renault, co-créateur de Siri)",
+                        media: "Interview tech sur BFM Business (« L'IA n'existe pas »)",
+                        date: "Février 2025"
+                    }
+                ],
+                deepDive: {
+                    stakes: "L'enjeu dépasse la disparition nette de métiers : il porte sur la « porte d'entrée » des jeunes diplômés sur le marché du travail. Si l'IA absorbe les tâches d'exécution qui servaient autrefois à former les juniors, comment former les experts seniors de demain ?",
+                    figures: [
+                        { value: "60 %", label: "des emplois des pays avancés fortement exposés à l'IA générative", source: "FMI (2024)" },
+                        { value: "~5 %", label: "des tâches totales jugées rentables à automatiser intégralement sur 10 ans", source: "Daron Acemoglu, MIT (2024)" },
+                        { value: "300 M", label: "d'équivalents temps plein dans le monde dont une part des tâches est automatisable", source: "Goldman Sachs Research" },
+                        { value: "+14 % à +34 %", label: "de gain de productivité mesuré chez les salariés novices assistés par l'IA", source: "Étude Stanford / MIT (NBER)" }
+                    ],
+                    greyZoneIntro: "Lorsqu'on sort de l'opposition caricaturale entre « fin du travail » et « simple gadget », la majorité des économistes du travail convergent vers une transformation par tâches plutôt que par métiers entiers :",
+                    compromises: [
+                        "Remplacement des tâches, recomposition des métiers : un radiologue ou un juriste ne disparaît pas, mais passe moins de temps à trier des clichés ou contrats standards et davantage sur les cas litigieux et la relation humaine.",
+                        "Le péril de la période de transition : même si de nouveaux métiers émergent à long terme (comme lors de l'informatisation des années 1980), les travailleurs déplacés ne sont pas toujours aux mêmes endroits ni dotés des mêmes diplômes.",
+                        "Le rôle décisif des choix politiques et fiscaux : selon que la fiscalité favorise le capital logiciel ou l'investissement dans la formation continue et le partage du temps libéré, l'IA réduit ou creuse les inégalités."
+                    ]
+                }
+            },
+            {
+                id: "relance-nucleaire-transition-ecologique",
+                category: "Écologie & Énergie",
+                question: "Faut-il relancer massivement le nucléaire face aux renouvelables ?",
+                context: "Pour sortir des énergies fossiles d'ici 2050 tout en électrifiant voitures, chauffage et industrie, le choix d'investir dans de nouveaux réacteurs nucléaires ou de miser à 100 % sur l'éolien, le solaire et la sobriété divise profondément.",
+                isAI: false,
+                pros: [
+                    {
+                        title: "Socle électrique bas-carbone pilotable indispensable sans vent ni soleil",
+                        explanation: "Pour décarboner les transports et l'industrie lourde, il faut une électricité disponible les nuits d'hiver sans vent. Avec seulement ~4 à 6 g de CO2/kWh en France et une très faible emprise au sol, le nucléaire évite de rallumer des centrales à gaz ou à charbon.",
+                        expert: "Jean-Marc Jancovici (Président du Shift Project, associé de Carbone 4)",
+                        media: "Audition parlementaire à l'Assemblée nationale et conférences",
+                        date: "Novembre 2024"
+                    },
+                    {
+                        title: "Coût complet inférieur pour le système électrique français d'ici 2050",
+                        explanation: "Les simulations complètes du réseau français démontrent que coupler un essor massif des renouvelables avec la construction de nouveaux réacteurs EPR2 coûte environ 10 à 15 milliards d'euros de moins par an qu'un mix 100 % renouvelables qui exigerait d'immenses capacités de stockage et de nouvelles lignes.",
+                        expert: "Xavier Piechaczyk (Président du directoire de RTE)",
+                        media: "Bilan prévisionnel et étude « Futurs énergétiques 2050 » de RTE",
+                        date: "Septembre 2023"
+                    },
+                    {
+                        title: "Explosion mondiale des besoins électriques liée à l'électrification et aux data centers",
+                        explanation: "La demande mondiale d'électricité croît deux fois plus vite que celle d'énergie globale sous l'effet des véhicules électriques, pompes à chaleur et centres de données IA : sans relance nucléaire en complément du solaire, les cibles climatiques seront manquées.",
+                        expert: "Fatih Birol (Directeur exécutif de l'Agence Internationale de l'Énergie)",
+                        media: "Rapport spécial AIE « The Path to a New Era for Nuclear Energy »",
+                        date: "Janvier 2025"
+                    }
+                ],
+                cons: [
+                    {
+                        title: "Délais de construction trop lents face à l'urgence climatique 2025-2035",
+                        explanation: "De nouveaux réacteurs EPR2 ne produiront pas leurs premiers électrons avant 2038-2040, soit trop tard pour réduire nos émissions dans la décennie climatique décisive actuelle, contrairement à l'isolation thermique, la sobriété et les parcs solaires ou éoliens déployables en 2 à 5 ans.",
+                        expert: "Yves Marignac (Porte-parole et expert énergie de l'Association négaWatt)",
+                        media: "Présentation du scénario négaWatt et entretien dans Reporterre",
+                        date: "Mars 2024"
+                    },
+                    {
+                        title: "Dérive des coûts du neuf nucléaire face à l'effondrement du prix du solaire et des batteries",
+                        explanation: "Le coût du photovoltaïque et des batteries stationnaires a chuté de plus de 80 % en quinze ans, tandis que les chantiers nucléaires occidentaux (Flamanville, Hinkley Point C) subissent de lourds surcoûts, immobilisant des capitaux privés d'actions climatiques immédiates.",
+                        expert: "Mycle Schneider (Coordinateur du World Nuclear Industry Status Report)",
+                        media: "Présentation du rapport annuel WNISR à Paris",
+                        date: "Septembre 2025"
+                    },
+                    {
+                        title: "Risques industriels, financiers et vulnérabilité climatique des fleuves",
+                        explanation: "Le programme EPR2 cumule encore des incertitudes sur le financement public, la maturité des plans détaillés et les tensions de main-d'œuvre qualifiée, sans oublier la gestion séculaire des déchets radioactifs et l'impact des sécheresses estivales sur le refroidissement.",
+                        expert: "Pierre Moscovici (Premier président de la Cour des comptes)",
+                        media: "Rapport public thématique de la Cour des comptes sur la filière EPR",
+                        date: "Janvier 2025"
+                    }
+                ],
+                deepDive: {
+                    stakes: "La vraie bataille ne consiste pas à remplacer l'électricité actuelle, mais à remplacer le pétrole et le gaz (qui représentent encore ~60 % de l'énergie finale consommée en France) tout en augmentant la production électrique de 35 % à 55 % d'ici 2050.",
+                    figures: [
+                        { value: "~4 à 6 g", label: "de CO2 émis par kWh nucléaire en France sur cycle de vie (12 g éolien, 490 g gaz)", source: "ADEME / GIEC" },
+                        { value: "67 à 80 Md€", label: "coût prévisionnel estimé du programme des 6 premiers réacteurs EPR2", source: "EDF / Cour des comptes (2025)" },
+                        { value: "2038", label: "horizon annoncé de mise en service espérée du premier nouvel EPR2 à Penly", source: "EDF / Gouvernement" },
+                        { value: "+35 à +55 %", label: "hausse attendue de la consommation d'électricité française d'ici 2050", source: "RTE Futurs Énergétiques" }
+                    ],
+                    greyZoneIntro: "Contrairement aux joutes politiques qui opposent l'atome aux éoliennes, les ingénieurs réseaux rappellent une conclusion technique majeure :",
+                    compromises: [
+                        "Aucun scénario crédible de neutralité carbone en 2050 ne se passe d'un essor massif des énergies renouvelables : même avec 6 voire 14 EPR2, la France devra multiplier fortement son parc solaire et éolien d'ici 2040.",
+                        "La sobriété énergétique est le dénominateur commun : isoler les logements et alléger le poids des véhicules réduit considérablement le coût du réseau, quel que soit le mix choisi.",
+                        "La prolongation sûre du parc existant (de 40 à 50 ou 60 ans sous contrôle strict de l'ASNR) reste économiquement beaucoup moins coûteuse à court terme que la construction neuve."
+                    ]
+                }
+            },
+            {
+                id: "semaine-travail-4-jours",
+                category: "Économie & Société",
+                question: "Faut-il généraliser la semaine de travail de 4 jours ?",
+                context: "Testée avec succès dans plusieurs centaines d'entreprises au Royaume-Uni, en Islande ou en France, la semaine de 4 jours interroge le partage de la productivité, l'égalité entre métiers et la santé au travail.",
+                isAI: false,
+                pros: [
+                    {
+                        title: "Chute du burn-out et des démissions sans baisse de chiffre d'affaires",
+                        explanation: "Lors du plus grand essai mondial mené auprès de 61 entreprises britanniques passées à 32 heures sur 4 jours sans baisse de salaire, 89 % ont conservé le modèle un an après : l'épuisement professionnel a reculé dans 71 % des cas et les revenus sont restés stables.",
+                        expert: "Juliet Schor & Autonomy Institute (Sociologue et économiste à Boston College)",
+                        media: "Rapport de suivi d'un an sur l'expérimentation britannique (Autonomy)",
+                        date: "Février 2024"
+                    },
+                    {
+                        title: "Réorganisation intelligente du travail tertiaire et égalité femmes-hommes",
+                        explanation: "La semaine de 5 jours héritée de l'usine du XXe siècle génère du présentéisme et des réunions inutiles ; passer à 4 jours stimule l'efficacité collective, soutient l'économie des loisirs et favorise un partage plus équilibré des tâches parentales.",
+                        expert: "Pedro Gomes (Professeur d'économie à Birkbeck, Université de Londres)",
+                        media: "Interview dans Alternatives Économiques (« Vendredi c'est le nouveau samedi »)",
+                        date: "Mars 2024"
+                    },
+                    {
+                        title: "Atout décisif de recrutement et de fidélisation dans les secteurs en tension",
+                        explanation: "Pour les PME industrielles, collectivités ou services qui ne peuvent pas surenchérir sur les salaires face aux grands groupes, proposer 3 jours de repos hebdomadaire multiplie les candidatures tout en réduisant les arrêts maladie.",
+                        expert: "Sarah Proust (Experte associée à la Fondation Jean-Jaurès)",
+                        media: "Note Fondation Jean-Jaurès sur le partage du temps de travail",
+                        date: "Octobre 2023"
+                    }
+                ],
+                cons: [
+                    {
+                        title: "Impossibilité d'appliquer le modèle à salaire constant aux métiers de présence",
+                        explanation: "Une infirmière, un enseignant, un conducteur de train ou un artisan ne peut pas produire 5 jours de présence en 4 : généraliser les 32 heures payées 35 exigerait des millions d'embauches introuvables ou alourdirait fortement les coûts et déficits publics.",
+                        expert: "Éric Heyer (Directeur du département analyse et prévision de l'OFCE)",
+                        media: "Entretiens économiques sur France Info et BFM Business",
+                        date: "Avril 2024"
+                    },
+                    {
+                        title: "Danger d'intensification épuisante lorsque la semaine est simplement compressée",
+                        explanation: "Quand la semaine en 4 jours consiste à condenser 35 ou 39 heures en journées de 9h à 10h (modèle belge), la fatigue nerveuse et musculo-squelettique explose, pénalisant lourdement les seniors et les parents contraints par les horaires d'école.",
+                        expert: "Danièle Linhart (Sociologue du travail, directrice de recherche émérite au CNRS)",
+                        media: "Entretien dans Le Monde sur l'intensification contemporaine du travail",
+                        date: "Juin 2024"
+                    },
+                    {
+                        title: "Risque de nouvelle fracture sociale entre cols blancs et travailleurs essentiels",
+                        explanation: "Une généralisation mal calibrée menacerait la compétitivité-coût de l'industrie exposée et créerait une société à deux vitesses entre cadres profitant d'un week-end de trois jours et ouvriers ou employés de service exclus du dispositif.",
+                        expert: "Bertrand Martinot (Économiste à l'Institut Montaigne)",
+                        media: "Note d'analyse de l'Institut Montaigne sur la semaine de 4 jours",
+                        date: "Mai 2024"
+                    }
+                ],
+                deepDive: {
+                    stakes: "Tout le débat repose sur une distinction cruciale souvent brouillée dans les médias : parle-t-on de la semaine « réduite » (32h payées 35h, comme l'essai anglais) ou de la semaine « compressée » (35h ou 39h condensées en 4 longues journées, comme en Belgique) ?",
+                    figures: [
+                        { value: "89 %", label: "des 61 entreprises de l'essai britannique ont pérennisé les 4 jours un an après", source: "Autonomy / Cambridge (2024)" },
+                        { value: "-65 %", label: "de baisse moyenne des jours d'arrêt maladie observée durant le pilote britannique", source: "Rapport Autonomy" },
+                        { value: "< 2 %", label: "des salariés belges ont opté pour les 4 jours compressés (journées jugées trop longues)", source: "SD Worx Belgique (2024)" },
+                        { value: "41 %", label: "seulement des emplois français exercés dans des métiers aisément télétravaillables/modulables", source: "DARES" }
+                    ],
+                    greyZoneIntro: "Entre l'obligation légale uniforme et le rejet en bloc, les expérimentations de terrain (comme chez LDLC en France ou dans certaines métropoles) dessinent une voie pragmatique :",
+                    compromises: [
+                        "Négociation par branche et par entreprise plutôt que loi uniforme : adapter le rythme par roulement d'équipes pour maintenir l'ouverture du service client sur 5 ou 6 jours.",
+                        "Privilégier la réduction réelle des temps morts (réunions limitées à 30 min, plages sans sollicitation) plutôt que des journées de 9h30 néfastes pour la santé.",
+                        "Proposer des formules alternatives (semaine de 4,5 jours ou vendredis libres une semaine sur deux) plus faciles à absorber pour les PME et services publics."
+                    ]
+                }
+            },
+            {
+                id: "interdire-reseaux-sociaux-15-ans",
+                category: "Société & Santé",
+                question: "Faut-il interdire les réseaux sociaux aux moins de 15 ans ?",
+                context: "Face à la dégradation mesurée de la santé mentale adolescente, au cyberharcèlement et au déficit de sommeil, l'Australie et plusieurs pays européens poussent pour une majorité numérique stricte à 15 ou 16 ans.",
+                isAI: false,
+                pros: [
+                    {
+                        title: "Urgence de santé mentale face au basculement vers une « enfance sur téléphone »",
+                        explanation: "L'arrivée des réseaux sociaux algorithmiques au début des années 2010 coïncide mondialement avec un bond des troubles anxieux et dépressifs chez les 11-15 ans ; une limite légale libère les familles du piège collectif où aucun ado ne veut être le seul exclu.",
+                        expert: "Jonathan Haidt (Psychologue social à l'Université de New York - Stern)",
+                        media: "Essai « Génération anxieuse » (Les Arènes) et entretiens presse",
+                        date: "Mai 2025"
+                    },
+                    {
+                        title: "Immaturité neurologique face aux algorithmes de captation dopaminergique",
+                        explanation: "Le cortex préfrontal régulant le contrôle de soi n'étant pas mature avant le début de l'âge adulte, le scroll infini et la quête de validation chiffrée amputent gravement le sommeil et les capacités d'attention des collégiens.",
+                        expert: "Serge Tisseron & Amine Benyamina (Co-présidents de la Commission Écrans)",
+                        media: "Rapport « Enfants et écrans : à la recherche du temps perdu » remis à l'Élysée",
+                        date: "Avril 2024"
+                    },
+                    {
+                        title: "Défaillance prouvée de l'autorégulation des plateformes face aux contenus toxiques",
+                        explanation: "Les tests menés devant le Parlement prouvent que les algorithmes enferment en quelques minutes des mineurs fragiles dans des spirales de contenus violents, troubles alimentaires ou automutilation, rendant l'interdiction légale indispensable.",
+                        expert: "Laure Miller (Rapporteure de la commission d'enquête parlementaire sur TikTok)",
+                        media: "Rapport de la commission d'enquête de l'Assemblée nationale",
+                        date: "Septembre 2025"
+                    }
+                ],
+                cons: [
+                    {
+                        title: "Confusion entre corrélation statistique et causalité unique du mal-être jeune",
+                        explanation: "Les méta-analyses en neurosciences montrent que le temps d'écran n'explique qu'une part minime des troubles psychiques adolescents face aux vulnérabilités familiales, sociales ou à l'éco-anxiété : interdire masque le manque criant de pédopsychiatres et d'éducation aux médias.",
+                        expert: "Grégoire Borst (Professeur de neurosciences cognitives, Université Paris Cité)",
+                        media: "Interventions sur France Culture et tribunes scientifiques",
+                        date: "Janvier 2026"
+                    },
+                    {
+                        title: "Contournement massif vers des plateformes obscures et silence des victimes",
+                        explanation: "Une prohibition totale pousse les collégiens vers des VPN ou des messageries non modérées, et dissuade un mineur victime de chantage ou de harcèlement en ligne d'appeler à l'aide ses parents par peur d'avouer qu'il a enfreint l'interdit.",
+                        expert: "Fédération Addiction (Réseau national des professionnels de l'addictologie)",
+                        media: "Note de position sur la prohibition numérique chez les mineurs",
+                        date: "Février 2026"
+                    },
+                    {
+                        title: "Menace sur la vie privée et l'anonymat de tous les citoyens par le contrôle d'âge",
+                        explanation: "Empêcher techniquement un jeune de 14 ans d'ouvrir un compte oblige chaque internaute adulte à prouver son identité ou sa biométrie en ligne, tout en privant certains jeunes isolés d'espaces d'entraide et d'accès à l'information.",
+                        expert: "Claire Hédon (Défenseure des droits)",
+                        media: "Avis du Défenseur des droits sur les droits numériques des mineurs",
+                        date: "Novembre 2025"
+                    }
+                ],
+                deepDive: {
+                    stakes: "Comment protéger efficacement les collégiens des algorithmes prédateurs sans créer à la fois une surveillance biométrique généralisée du web et un effet « falaise » brutal le jour de leurs 15 ans s'ils n'ont jamais été accompagnés ?",
+                    figures: [
+                        { value: "16 ans", label: "âge minimal voté par l'Australie fin 2024 pour accéder aux réseaux sociaux (une première mondiale)", source: "Législation australienne (2024)" },
+                        { value: "58 %", label: "des 11-14 ans en France déclarent utiliser quotidiennement au moins un réseau social malgré la limite théorique de 13 ans", source: "CNIL / ARCOM" },
+                        { value: "3h à 4h", label: "temps d'écran récréatif quotidien moyen estimé chez les collégiens français", source: "Santé publique France" },
+                        { value: "Double anonymat", label: "protocole promu par la CNIL pour prouver qu'on a +15 ans via un tiers sans révéler son identité au réseau social", source: "CNIL (2025)" }
+                    ],
+                    greyZoneIntro: "Plutôt qu'un tout-répressif inapplicable ou un laisser-faire dangereux, juristes européens (DSA) et spécialistes de l'enfance proposent d'agir sur le design même des applications :",
+                    compromises: [
+                        "Réguler l'architecture (« Safety by design ») : interdire par défaut aux mineurs le scroll infini, la lecture vidéo automatique, les notifications nocturnes (22h-7h) et le ciblage algorithmique.",
+                        "Déployer la preuve d'âge en « double anonymat » certifiée par la CNIL : le site sait uniquement « Oui, +15 ans », sans jamais connaître le nom ou le visage de l'internaute.",
+                        "Combiner « pause numérique » effective dans l'enceinte des collèges et éducation pratique à la vérification de l'information dès le CM2."
+                    ]
+                }
+            }
+        ];
+
+        // =====================================================================
+        // ÉTAT APPLICATIF EN MÉMOIRE
+        // =====================================================================
+        let topics = [];
+        let progress = {};       // { [topicId]: { validated: bool, bestScore: number, updatedAt: iso } }
+        let drafts = {};         // { [topicId]: { mode, pros: [3], cons: [3], free } }
+        let memorizedMap = {};   // { [topicId]: Set('pro-0', ...) }
+        let qaHistoryMap = {};   // { [topicId]: Array<{ role: 'user'|'ai', text: string }> }
+
+        let currentTopicId = INITIAL_TOPICS[0].id;
+        let currentView = "read";       // 'read' | 'deepdive' | 'quiz' | 'results'
+        let currentDeepTab = "stats";   // 'stats' | 'nuance' | 'sources' | 'ask'
+        let argFilter = "all";          // 'all' | 'pro' | 'con'
+        let quizInputMode = "structured";
+        let deferredInstallPrompt = null;
+
+        // =====================================================================
+        // INITIALISATION
+        // =====================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            initTheme();
+            initManifestPWA();
+            loadPersistedState();
+            updateApiKeyStatusUI();
+            renderAllCurrentTopic();
+            updateHeaderCounters();
+            lucide.createIcons();
+        });
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById("btn-native-pwa");
+            if (btn) {
+                btn.classList.remove("hidden");
+                btn.classList.add("flex");
+            }
+        });
+
+        function initManifestPWA() {
+            const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="112" fill="#0f172a"/>
+                <path d="M256 112v288M144 176h224M144 176l-40 96h80l-40-96zm224 0l-40 96h80l-40-96zM192 400h128" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>`;
+            const iconUrl = "data:image/svg+xml;utf8," + encodeURIComponent(iconSvg);
+
+            const appleLink = document.createElement("link");
+            appleLink.rel = "apple-touch-icon";
+            appleLink.href = iconUrl;
+            document.head.appendChild(appleLink);
+
+            const manifest = {
+                name: "Controverse — Débats & Esprit Critique",
+                short_name: "Controverse",
+                description: "Débats d'actualité sourcés, approfondissement et quiz mémoire IA",
+                start_url: ".",
+                display: "standalone",
+                background_color: "#f8f7f4",
+                theme_color: "#0f172a",
+                icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+            const link = document.createElement("link");
+            link.rel = "manifest";
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        }
+
+        // =====================================================================
+        // THÈME CLAIR / SOMBRE
+        // =====================================================================
+        function initTheme() {
+            const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+            const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            applyTheme(saved ? saved === "dark" : prefersDark);
+        }
+
+        function toggleTheme() {
+            const nextDark = !document.documentElement.classList.contains("dark");
+            applyTheme(nextDark);
+            localStorage.setItem(STORAGE_KEYS.THEME, nextDark ? "dark" : "light");
+        }
+
+        function applyTheme(isDark) {
+            document.documentElement.classList.toggle("dark", isDark);
+            const meta = document.getElementById("meta-theme-color");
+            if (meta) meta.setAttribute("content", isDark ? "#020617" : "#f8f7f4");
+        }
+
+        // =====================================================================
+        // STOCKAGE LOCAL (PROGRESSION, SUJETS IA, BROUILLONS, CLÉ MOBILE)
+        // =====================================================================
+        function loadPersistedState() {
+            try {
+                const custom = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_TOPICS) || "[]");
+                topics = [...INITIAL_TOPICS, ...custom];
+            } catch (e) {
+                topics = [...INITIAL_TOPICS];
+            }
+            try { progress = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || "{}"); } catch (e) { progress = {}; }
+            try { drafts = JSON.parse(localStorage.getItem(STORAGE_KEYS.DRAFTS) || "{}"); } catch (e) { drafts = {}; }
+        }
+
+        function saveProgress() {
+            try { localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(progress)); } catch (e) {}
+            updateHeaderCounters();
+        }
+
+        function saveCustomTopics() {
+            try {
+                const customOnly = topics.filter(t => t.isAI);
+                localStorage.setItem(STORAGE_KEYS.CUSTOM_TOPICS, JSON.stringify(customOnly));
+            } catch (e) {}
+            updateHeaderCounters();
+        }
+
+        function getCurrentTopic() {
+            return topics.find(t => t.id === currentTopicId) || topics[0];
+        }
+
+        function updateHeaderCounters() {
+            const mastered = topics.filter(t => progress[t.id]?.validated).length;
+            document.getElementById("mastered-counter").textContent = `${mastered}/${topics.length}`;
+            document.getElementById("total-topics-count").textContent = topics.length;
+        }
+
+        // =====================================================================
+        // GESTION HYBRIDE DE LA CLÉ API GEMINI (CANVAS + CLÉ MOBILE)
+        // =====================================================================
+        function getMobileApiKey() {
+            try {
+                return (localStorage.getItem(STORAGE_KEYS.MOBILE_API_KEY) || "").trim();
+            } catch (e) {
+                return "";
+            }
+        }
+
+        function getEffectiveApiKey() {
+            const userKey = getMobileApiKey();
+            return userKey.length > 10 ? userKey : apiKey;
+        }
+
+        function isRunningStandaloneFile() {
+            return window.location.protocol === "file:";
+        }
+
+        function updateApiKeyStatusUI() {
+            const userKey = getMobileApiKey();
+            const dot = document.getElementById("ai-status-dot");
+            const shortLabel = document.getElementById("ai-status-short");
+            const banner = document.getElementById("apikey-modal-status-banner");
+
+            if (userKey.length > 10) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                if (shortLabel) shortLabel.textContent = "Clé Mobile Active";
+                if (banner) {
+                    banner.className = "rounded-2xl p-3.5 border bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 flex items-start gap-3";
+                    banner.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i><div class="text-xs leading-relaxed"><strong>Clé mobile personnelle active :</strong> la génération de débats IA, la correction et les questions fonctionnent en autonomie complète sur cet appareil.</div>`;
+                }
+            } else if (isRunningStandaloneFile()) {
+                dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+                if (shortLabel) shortLabel.textContent = "Clé requise";
+                if (banner) {
+                    banner.className = "rounded-2xl p-3.5 border bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 flex items-start gap-3";
+                    banner.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i><div class="text-xs leading-relaxed"><strong>Fichier ouvert hors de Gemini :</strong> collez une clé API gratuite Google AI Studio ci-dessous pour activer l'IA en direct sur votre téléphone.</div>`;
+                }
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-indigo-500";
+                if (shortLabel) shortLabel.textContent = "Aperçu connecté";
+                if (banner) {
+                    banner.className = "rounded-2xl p-3.5 border bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200 flex items-start gap-3";
+                    banner.innerHTML = `<i data-lucide="sparkles" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i><div class="text-xs leading-relaxed"><strong>Mode Aperçu Gemini connecté :</strong> l'IA fonctionne automatiquement ici. Ajoutez une clé uniquement si vous exportez l'application seule sur votre téléphone.</div>`;
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function openApiKeyModal() {
+            const input = document.getElementById("mobile-apikey-input");
+            input.value = getMobileApiKey();
+            updateApiKeyStatusUI();
+            openModal("modal-apikey");
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById("mobile-apikey-input");
+            input.type = input.type === "password" ? "text" : "password";
+        }
+
+        async function saveMobileApiKey() {
+            const val = document.getElementById("mobile-apikey-input").value.trim();
+            if (!val) {
+                showToast("Collez une clé API commençant par AIza...");
+                return;
+            }
+            const btn = document.getElementById("btn-save-apikey");
+            const prev = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Vérification...</span>`;
+            lucide.createIcons();
+
+            try {
+                localStorage.setItem(STORAGE_KEYS.MOBILE_API_KEY, val);
+                await callGeminiAPI({
+                    contents: [{ role: "user", parts: [{ text: "Réponds uniquement OK." }] }]
+                }, 1);
+                updateApiKeyStatusUI();
+                showToast("Clé IA Mobile vérifiée et activée !");
+                closeModal("modal-apikey");
+            } catch (err) {
+                updateApiKeyStatusUI();
+                showToast("Clé enregistrée, mais le test réseau a échoué. Vérifiez votre clé.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = prev;
+                lucide.createIcons();
+            }
+        }
+
+        function clearMobileApiKey() {
+            try { localStorage.removeItem(STORAGE_KEYS.MOBILE_API_KEY); } catch (e) {}
+            document.getElementById("mobile-apikey-input").value = "";
+            updateApiKeyStatusUI();
+            showToast("Clé mobile supprimée.");
+        }
+
+        /**
+         * Appel hybride à l'API Gemini :
+         * Essaie le modèle demandé (`gemini-2.5-flash`) puis bascule sur `gemini-3-flash-preview`
+         * en cas d'indisponibilité d'endpoint selon l'environnement (Canvas vs clé personnelle), avec backoff exponentiel.
+         */
+        async function callGeminiAPI(payload, maxRetries = 3) {
+            const keyToUse = getEffectiveApiKey();
+            const modelsToTry = [PRIMARY_MODEL, FALLBACK_MODEL];
+            let lastError = null;
+
+            for (const modelName of modelsToTry) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${keyToUse}`;
+                let delay = 1000;
+
+                for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                    try {
+                        const res = await fetch(url, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (res.ok) {
+                            return await res.json();
+                        }
+
+                        // Si modèle non autorisé / introuvable sur cet environnement, passer immédiatement au second modèle
+                        if (res.status === 404 || res.status === 400 || res.status === 403) {
+                            lastError = new Error(`Statut ${res.status} sur ${modelName}`);
+                            break;
+                        }
+
+                        if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
+                            await new Promise(r => setTimeout(r, delay));
+                            delay *= 2;
+                            continue;
+                        }
+
+                        lastError = new Error(`Erreur API (${res.status})`);
+                        break;
+                    } catch (networkErr) {
+                        lastError = networkErr;
+                        if (attempt < maxRetries) {
+                            await new Promise(r => setTimeout(r, delay));
+                            delay *= 2;
+                        }
+                    }
+                }
+            }
+            throw lastError || new Error("Échec de connexion à l'API Gemini");
+        }
+
+        // =====================================================================
+        // RENDU DU SUJET ACTUEL, DES FICHES ET DU MODULE APPROFONDIR
+        // =====================================================================
+        function renderAllCurrentTopic() {
+            const topic = getCurrentTopic();
+            if (!memorizedMap[topic.id]) memorizedMap[topic.id] = new Set();
+
+            document.getElementById("topic-category").textContent = topic.category;
+            document.getElementById("topic-question").textContent = topic.question;
+            document.getElementById("topic-context").textContent = topic.context;
+
+            const aiBadge = document.getElementById("topic-ai-badge");
+            aiBadge.classList.toggle("hidden", !topic.isAI);
+            aiBadge.classList.toggle("inline-flex", Boolean(topic.isAI));
+
+            // Statut de maîtrise
+            const statusBadge = document.getElementById("topic-status-badge");
+            const prog = progress[topic.id];
+            if (prog?.validated) {
+                statusBadge.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300";
+                statusBadge.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Validé (${formatScore(prog.bestScore)}/6)`;
+            } else if (prog?.bestScore !== undefined) {
+                statusBadge.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300";
+                statusBadge.textContent = `Meilleur : ${formatScore(prog.bestScore)}/6`;
+            } else {
+                statusBadge.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400";
+                statusBadge.textContent = "À valider (5/6)";
+            }
+
+            // Cartes d'arguments
+            document.getElementById("pros-list").innerHTML = topic.pros.map((a, i) => renderArgCard(a, "pro", i, topic.id)).join("");
+            document.getElementById("cons-list").innerHTML = topic.cons.map((a, i) => renderArgCard(a, "con", i, topic.id)).join("");
+
+            document.getElementById("memorized-count").textContent = memorizedMap[topic.id].size;
+            applyArgFilterUI();
+
+            // Pré-rendu des 4 volets "Approfondir le sujet"
+            renderDeepDiveContent(topic);
+            lucide.createIcons();
+        }
+
+        function renderArgCard(arg, side, idx, topicId) {
+            const isPro = side === "pro";
+            const key = `${side}-${idx}`;
+            const checked = memorizedMap[topicId]?.has(key);
+
+            const borderCls = isPro
+                ? "border-emerald-200/90 dark:border-emerald-900/60"
+                : "border-amber-200/90 dark:border-amber-900/60";
+            const badgeCls = isPro
+                ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+                : "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300";
+            const metaBg = isPro
+                ? "bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-200/70 dark:border-emerald-900/50"
+                : "bg-amber-50/60 dark:bg-amber-950/30 border-amber-200/70 dark:border-amber-900/50";
+
+            return `
+                <article class="rounded-3xl bg-white dark:bg-slate-900 border ${borderCls} p-4 sm:p-5 shadow-sm space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold tracking-wide ${badgeCls}">
+                            ${isPro ? `POUR #${idx + 1}` : `CONTRE #${idx + 1}`}
+                        </span>
+                        <button onclick="toggleMemorized('${side}', ${idx})" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                            checked
+                                ? "bg-slate-900 text-white border-slate-900 dark:bg-indigo-600 dark:border-indigo-600"
+                                : "bg-stone-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-stone-200 dark:border-slate-700"
+                        }">
+                            <i data-lucide="${checked ? "check-square" : "square"}" class="w-3.5 h-3.5"></i>
+                            <span>${checked ? "Retenu" : "À retenir"}</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h4 class="editorial-title font-bold text-lg sm:text-xl text-slate-900 dark:text-white leading-snug">
+                            ${escapeHTML(arg.title)}
+                        </h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            ${escapeHTML(arg.explanation)}
+                        </p>
+                    </div>
+
+                    <!-- Métadonnées complètes de l'expert -->
+                    <div class="rounded-2xl border ${metaBg} p-3.5 space-y-1.5 text-xs">
+                        <div class="flex items-start gap-2">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i>
+                            <p><strong class="text-slate-800 dark:text-slate-200">Expert :</strong> <span class="text-slate-600 dark:text-slate-300">${escapeHTML(arg.expert)}</span></p>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <i data-lucide="newspaper" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i>
+                            <p><strong class="text-slate-800 dark:text-slate-200">Source :</strong> <em class="text-slate-600 dark:text-slate-300">${escapeHTML(arg.media)}</em></p>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i>
+                            <p><strong class="text-slate-800 dark:text-slate-200">Date :</strong> <span class="font-medium text-slate-600 dark:text-slate-300">${escapeHTML(arg.date)}</span></p>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function toggleMemorized(side, idx) {
+            const topic = getCurrentTopic();
+            if (!memorizedMap[topic.id]) memorizedMap[topic.id] = new Set();
+            const key = `${side}-${idx}`;
+            if (memorizedMap[topic.id].has(key)) memorizedMap[topic.id].delete(key);
+            else memorizedMap[topic.id].add(key);
+            renderAllCurrentTopic();
+        }
+
+        function setArgFilter(filter) {
+            argFilter = filter;
+            applyArgFilterUI();
+        }
+
+        function applyArgFilterUI() {
+            document.getElementById("section-pros").classList.toggle("hidden", argFilter === "con");
+            document.getElementById("section-cons").classList.toggle("hidden", argFilter === "pro");
+
+            document.getElementById("filter-all").className = argFilter === "all"
+                ? "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm"
+                : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition";
+            document.getElementById("filter-pro").className = argFilter === "pro"
+                ? "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow-sm"
+                : "px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-800 dark:text-emerald-400 transition";
+            document.getElementById("filter-con").className = argFilter === "con"
+                ? "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-600 text-white shadow-sm"
+                : "px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-800 dark:text-amber-400 transition";
+        }
+
+        // =====================================================================
+        // MODULE COMPLET "🔍 APPROFONDIR LE SUJET" (4 VOLETS)
+        // =====================================================================
+        function toggleDeepDiveView() {
+            if (currentView === "deepdive") {
+                switchView("read");
+            } else {
+                switchView("deepdive");
+            }
+        }
+
+        function openDeepDiveFromResults() {
+            switchView("deepdive");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function setDeepTab(tab) {
+            currentDeepTab = tab;
+            const tabs = ["stats", "nuance", "sources", "ask"];
+            const labels = {
+                stats: "📊 Chiffres clés",
+                nuance: "⚖️ Zone grise",
+                sources: "🔗 Vraies sources",
+                ask: "💬 Question IA"
+            };
+
+            tabs.forEach(t => {
+                const panel = document.getElementById(`deeptab-panel-${t}`);
+                const btn = document.getElementById(`deeptab-btn-${t}`);
+                const active = t === tab;
+                panel.classList.toggle("hidden", !active);
+                btn.className = active
+                    ? "py-2 px-2.5 rounded-xl text-xs font-bold bg-white text-indigo-950 shadow-sm transition text-center"
+                    : "py-2 px-2.5 rounded-xl text-xs font-semibold text-indigo-100 hover:bg-white/10 transition text-center";
+                btn.textContent = labels[t];
+            });
+        }
+
+        function renderDeepDiveContent(topic) {
+            const dd = topic.deepDive || {
+                stakes: topic.context,
+                figures: [],
+                greyZoneIntro: "Les experts soulignent plusieurs conditions clés pour dépasser une vision binaire :",
+                compromises: ["Évaluer régulièrement les impacts réels sur le terrain.", "Accompagner les publics les plus exposés à la transition."]
+            };
+
+            // Volet A : Chiffres clés & enjeux
+            document.getElementById("deep-stakes-text").textContent = dd.stakes;
+            document.getElementById("deep-figures-grid").innerHTML = (dd.figures || []).map(f => `
+                <div class="rounded-2xl bg-stone-50 dark:bg-slate-950 border border-stone-200/80 dark:border-slate-800 p-4 space-y-1">
+                    <div class="text-xl sm:text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 tracking-tight">${escapeHTML(f.value)}</div>
+                    <p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 leading-snug">${escapeHTML(f.label)}</p>
+                    <p class="text-[11px] font-semibold text-slate-400">Source : ${escapeHTML(f.source)}</p>
+                </div>
+            `).join("");
+
+            // Volet B : Zone grise / Nuances
+            document.getElementById("deep-greyzone-intro").textContent = dd.greyZoneIntro;
+            document.getElementById("deep-compromises-list").innerHTML = (dd.compromises || []).map((c, idx) => `
+                <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-violet-50/60 dark:bg-violet-950/20 border border-violet-200/70 dark:border-violet-900/50">
+                    <span class="w-6 h-6 rounded-full bg-violet-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHTML(c)}</p>
+                </div>
+            `).join("");
+
+            // Volet C : Explorer les 6 sources originales en 1 clic (YouTube, Google News, Scholar)
+            const allInterventions = [
+                ...topic.pros.map((a, i) => ({ ...a, badge: `POUR #${i + 1}`, badgeCls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" })),
+                ...topic.cons.map((a, i) => ({ ...a, badge: `CONTRE #${i + 1}`, badgeCls: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" }))
+            ];
+
+            document.getElementById("deep-sources-cards").innerHTML = allInterventions.map(item => {
+                const expertNameOnly = item.expert.split("(")[0].trim();
+                const ytQuery = encodeURIComponent(`${expertNameOnly} ${topic.question}`);
+                const newsQuery = encodeURIComponent(`${expertNameOnly} ${item.media} ${item.date}`);
+                const scholarQuery = encodeURIComponent(`${expertNameOnly} ${item.title}`);
+
+                return `
+                    <div class="rounded-2xl bg-stone-50 dark:bg-slate-950 border border-stone-200/90 dark:border-slate-800 p-3.5 sm:p-4 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${item.badgeCls}">${item.badge}</span>
+                            <span class="text-[11px] font-semibold text-slate-400">${escapeHTML(item.date)}</span>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900 dark:text-white">${escapeHTML(item.expert)}</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 italic">${escapeHTML(item.media)} — « ${escapeHTML(item.title)} »</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <a href="https://www.youtube.com/results?search_query=${ytQuery}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60 text-xs font-bold transition">
+                                <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                                <span>Interviews YouTube</span>
+                            </a>
+                            <a href="https://news.google.com/search?q=${newsQuery}&hl=fr&gl=FR" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60 text-xs font-bold transition">
+                                <i data-lucide="newspaper" class="w-3.5 h-3.5"></i>
+                                <span>Google Actualités</span>
+                            </a>
+                            <a href="https://scholar.google.com/scholar?q=${scholarQuery}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60 text-xs font-bold transition">
+                                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                                <span>Études / Scholar</span>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // Volet D : Fil de questions-réponses IA
+            renderQAThread(topic.id);
+        }
+
+        function renderQAThread(topicId) {
+            const threadEl = document.getElementById("deep-qa-thread");
+            const messages = qaHistoryMap[topicId] || [];
+            if (messages.length === 0) {
+                threadEl.innerHTML = `
+                    <div class="rounded-2xl bg-stone-50 dark:bg-slate-950 border border-stone-200/80 dark:border-slate-800 p-3.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                        Sélectionnez une question suggérée ci-dessus ou écrivez votre question pour approfondir un point précis du débat.
+                    </div>
+                `;
+                return;
+            }
+
+            threadEl.innerHTML = messages.map(m => {
+                if (m.role === "user") {
+                    return `
+                        <div class="flex justify-end">
+                            <div class="max-w-[85%] rounded-2xl rounded-br-sm bg-indigo-600 text-white px-4 py-2.5 text-xs sm:text-sm font-medium shadow-sm">
+                                ${escapeHTML(m.text)}
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-start">
+                        <div class="max-w-[92%] rounded-2xl rounded-bl-sm bg-stone-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 px-4 py-3 text-xs sm:text-sm leading-relaxed space-y-1.5 border border-stone-200/80 dark:border-slate-700">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Analyse Controverse IA</div>
+                            <div class="whitespace-pre-line">${escapeHTML(m.text)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+            threadEl.scrollTop = threadEl.scrollHeight;
+        }
+
+        function askSuggestedQuestion(questionText) {
+            sendQuestionToAI(questionText);
+        }
+
+        function handleCustomQuestionSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById("deep-qa-input");
+            const q = input.value.trim();
+            if (!q) return;
+            input.value = "";
+            sendQuestionToAI(q);
+        }
+
+        async function sendQuestionToAI(questionText) {
+            const topic = getCurrentTopic();
+            if (!qaHistoryMap[topic.id]) qaHistoryMap[topic.id] = [];
+            qaHistoryMap[topic.id].push({ role: "user", text: questionText });
+            renderQAThread(topic.id);
+
+            const sendBtn = document.getElementById("btn-send-qa");
+            sendBtn.disabled = true;
+            qaHistoryMap[topic.id].push({ role: "ai", text: "Recherche et synthèse en cours…" });
+            renderQAThread(topic.id);
+
+            const contextSummary = [
+                `Sujet : ${topic.question}`,
+                `Arguments Pour : ${topic.pros.map(p => `${p.title} (${p.expert})`).join(" ; ")}`,
+                `Arguments Contre : ${topic.cons.map(c => `${c.title} (${c.expert})`).join(" ; ")}`,
+                `Enjeux : ${topic.deepDive?.stakes || topic.context}`
+            ].join("\n");
+
+            try {
+                const res = await callGeminiAPI({
+                    systemInstruction: {
+                        parts: [{
+                            text: "Tu es un analyste pédagogique neutre, rigoureux et concis pour l'application française 'Controverse'. Réponds en français en 100 à 160 mots maximum, de manière claire, factuelle, nuancée et structurée (utilise des tirets si pertinent), en citant des faits précis ou exemples réels."
+                        }]
+                    },
+                    contents: [{
+                        role: "user",
+                        parts: [{ text: `Contexte du débat :\n${contextSummary}\n\nQuestion de l'utilisateur : ${questionText}` }]
+                    }]
+                });
+
+                const answer = res?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+                qaHistoryMap[topic.id].pop();
+                qaHistoryMap[topic.id].push({
+                    role: "ai",
+                    text: answer || buildLocalFallbackAnswer(topic, questionText)
+                });
+            } catch (err) {
+                qaHistoryMap[topic.id].pop();
+                qaHistoryMap[topic.id].push({
+                    role: "ai",
+                    text: buildLocalFallbackAnswer(topic, questionText)
+                });
+                if (isRunningStandaloneFile() && !getMobileApiKey()) {
+                    showToast("Mode hors-ligne utilisé. Ajoutez une Clé IA Mobile en haut pour des réponses IA illimitées !");
+                }
+            } finally {
+                sendBtn.disabled = false;
+                renderQAThread(topic.id);
+            }
+        }
+
+        function buildLocalFallbackAnswer(topic, q) {
+            const dd = topic.deepDive;
+            const figText = dd?.figures?.slice(0, 2).map(f => `• ${f.value} : ${f.label} (${f.source})`).join("\n") || "";
+            const compText = dd?.compromises?.[0] || "";
+            return `Repères clés du dossier « ${topic.question} » :\n\n${dd?.stakes || topic.context}\n\nChiffres de référence :\n${figText}\n\nPoint d'équilibre : ${compText}\n\n(Astuce : configurez votre bouton ⚙️ Clé IA Mobile en haut de l'écran si vous êtes hors de Gemini pour interroger l'IA sur n'importe quelle question libre !)`;
+        }
+
+        // =====================================================================
+        // NAVIGATION ENTRE LES 4 VUES PRINCIPALES
+        // =====================================================================
+        function switchView(view) {
+            currentView = view;
+
+            document.getElementById("view-read").classList.toggle("hidden", view !== "read");
+            document.getElementById("view-deepdive").classList.toggle("hidden", view !== "deepdive");
+            document.getElementById("view-quiz").classList.toggle("hidden", view !== "quiz");
+            document.getElementById("view-results").classList.toggle("hidden", view !== "results");
+
+            // Masquage strict anti-triche pendant le Quiz
+            const isQuiz = view === "quiz";
+            document.getElementById("top-action-bar").classList.toggle("hidden", isQuiz);
+            document.getElementById("hero-deepdive-bar").classList.toggle("hidden", isQuiz || view === "results");
+
+            // Mise à jour du bouton Approfondir dans l'en-tête du sujet
+            const deepBtnLabel = document.getElementById("btn-hero-deepdive-label");
+            if (deepBtnLabel) {
+                deepBtnLabel.textContent = view === "deepdive"
+                    ? "Retourner aux 6 arguments du débat"
+                    : "Approfondir le sujet (Chiffres, Nuances, Sources & IA)";
+            }
+
+            // Barre d'action fixe en bas
+            const bottomBar = document.getElementById("bottom-action-bar");
+            const btnStartQuiz = document.getElementById("btn-start-quiz");
+            const btnSubmitQuiz = document.getElementById("btn-submit-quiz");
+
+            if (view === "results") {
+                bottomBar.classList.add("hidden");
+            } else {
+                bottomBar.classList.remove("hidden");
+                btnStartQuiz.classList.toggle("hidden", isQuiz);
+                btnSubmitQuiz.classList.toggle("hidden", !isQuiz);
+                btnSubmitQuiz.classList.toggle("flex", isQuiz);
+            }
+
+            if (isQuiz) {
+                loadDraftIntoInputs();
+            }
+
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // =====================================================================
+        // TIRAGE ALÉATOIRE & GÉNÉRATION DE NOUVEAU DÉBAT PAR L'IA
+        // =====================================================================
+        function drawRandomTopic() {
+            const unvalidated = topics.filter(t => t.id !== currentTopicId && !progress[t.id]?.validated);
+            const pool = unvalidated.length > 0 ? unvalidated : topics.filter(t => t.id !== currentTopicId);
+
+            if (pool.length === 0) {
+                showToast("Tous les débats actuels sont affichés ! Créez-en un via ✨ Nouveau débat IA.");
+                return;
+            }
+            const next = pool[Math.floor(Math.random() * pool.length)];
+            selectTopic(next.id);
+            showToast("🎲 Nouveau débat tiré au hasard !");
+        }
+
+        function selectTopic(id) {
+            currentTopicId = id;
+            argFilter = "all";
+            currentDeepTab = "stats";
+            setDeepTab("stats");
+            renderAllCurrentTopic();
+            switchView("read");
+            closeModal("modal-topics");
+        }
+
+        function openNewDebateModal() {
+            openModal("modal-new-debate");
+        }
+
+        function fillCustomDebate(text) {
+            document.getElementById("custom-debate-input").value = text;
+        }
+
+        function handleCustomDebateForm(e) {
+            e.preventDefault();
+            const val = document.getElementById("custom-debate-input").value.trim();
+            if (!val) {
+                showToast("Saisissez un thème ou cliquez sur le bouton aléatoire !");
+                return;
+            }
+            generateAIDebate(val);
+        }
+
+        async function generateAIDebate(customTheme = "") {
+            closeModal("modal-new-debate");
+            const loader = document.getElementById("ai-debate-loader");
+            const btnOpen = document.getElementById("btn-open-ai-debate");
+            loader.classList.remove("hidden");
+            btnOpen.disabled = true;
+
+            const existingList = topics.map(t => `- ${t.question}`).join("\n");
+            const randomDomains = ["Géopolitique", "Santé & Bioéthique", "Économie & Fiscalité", "Transports & Climat", "Éducation & École", "Justice & Société", "Culture & Médias", "Sciences & Espace"];
+            const chosenDomain = randomDomains[Math.floor(Math.random() * randomDomains.length)];
+
+            const targetInstruction = customTheme
+                ? `Crée un débat équilibré et rigoureux sur le sujet demandé par l'utilisateur : "${customTheme}". Formule une question fermée claire ("Faut-il... ?", "Est-ce que... ?").`
+                : `Tire au sort un grand débat d'actualité brûlant et concret dans le domaine "${chosenDomain}", différent des sujets suivants :\n${existingList}`;
+
+            const systemPrompt = `Tu es rédacteur en chef de la revue française de débats 'Controverse'.
+Génère un dossier de débat complet en français comprenant :
+- Exactement 3 arguments POUR et 3 arguments CONTRE.
+- Chaque argument DOIT citer une VRAIE personnalité reconnue (chercheur, économiste, responsable d'institution, auteur réel ayant réellement pris position sur ce sujet), le média/rapport/interview réel où cet avis a été exprimé, et la date précise au format "Mois Année" (ex: "Mars 2025", "Novembre 2024"). N'invente jamais d'expert fictif.
+- Un volet 'deepDive' riche avec : enjeux ('stakes'), 4 chiffres clés sourcés ('figures'), une introduction de nuance ('greyZoneIntro') et 3 pistes de compromis ('compromises').`;
+
+            const payload = {
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                contents: [{ role: "user", parts: [{ text: targetInstruction }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            category: { type: "STRING" },
+                            question: { type: "STRING" },
+                            context: { type: "STRING" },
+                            pros: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        title: { type: "STRING" },
+                                        explanation: { type: "STRING" },
+                                        expert: { type: "STRING" },
+                                        media: { type: "STRING" },
+                                        date: { type: "STRING" }
+                                    },
+                                    required: ["title", "explanation", "expert", "media", "date"]
+                                }
+                            },
+                            cons: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        title: { type: "STRING" },
+                                        explanation: { type: "STRING" },
+                                        expert: { type: "STRING" },
+                                        media: { type: "STRING" },
+                                        date: { type: "STRING" }
+                                    },
+                                    required: ["title", "explanation", "expert", "media", "date"]
+                                }
+                            },
+                            deepDive: {
+                                type: "OBJECT",
+                                properties: {
+                                    stakes: { type: "STRING" },
+                                    figures: {
+                                        type: "ARRAY",
+                                        items: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                value: { type: "STRING" },
+                                                label: { type: "STRING" },
+                                                source: { type: "STRING" }
+                                            },
+                                            required: ["value", "label", "source"]
+                                        }
+                                    },
+                                    greyZoneIntro: { type: "STRING" },
+                                    compromises: {
+                                        type: "ARRAY",
+                                        items: { type: "STRING" }
+                                    }
+                                },
+                                required: ["stakes", "figures", "greyZoneIntro", "compromises"]
+                            }
+                        },
+                        required: ["category", "question", "context", "pros", "cons", "deepDive"]
+                    }
+                }
+            };
+
+            try {
+                const res = await callGeminiAPI(payload);
+                const raw = res?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!raw) throw new Error("Réponse vide");
+                const parsed = JSON.parse(raw);
+
+                const newDebate = {
+                    id: "ai-" + Date.now(),
+                    category: parsed.category || chosenDomain,
+                    question: parsed.question,
+                    context: parsed.context,
+                    isAI: true,
+                    pros: (parsed.pros || []).slice(0, 3),
+                    cons: (parsed.cons || []).slice(0, 3),
+                    deepDive: parsed.deepDive
+                };
+
+                topics.unshift(newDebate);
+                saveCustomTopics();
+                document.getElementById("custom-debate-input").value = "";
+                selectTopic(newDebate.id);
+                showToast("✨ Nouveau dossier créé et prêt à être exploré !");
+            } catch (err) {
+                if (isRunningStandaloneFile() && !getMobileApiKey()) {
+                    openApiKeyModal();
+                    showToast("Ajoutez votre Clé IA Mobile gratuite pour générer de nouveaux débats sur téléphone !");
+                } else {
+                    showToast("La génération IA n'a pas abouti. Vérifiez votre connexion ou votre clé IA.");
+                }
+            } finally {
+                loader.classList.add("hidden");
+                btnOpen.disabled = false;
+            }
+        }
+
+        // =====================================================================
+        // QUIZ DE MÉMOIRE ACTIVE & CORRECTION IA (+ FALLBACK INTELLIGENT)
+        // =====================================================================
+        function setQuizInputMode(mode) {
+            quizInputMode = mode;
+            const structured = mode === "structured";
+            document.getElementById("quiz-structured-inputs").classList.toggle("hidden", !structured);
+            document.getElementById("quiz-free-input").classList.toggle("hidden", structured);
+
+            document.getElementById("mode-btn-structured").className = structured
+                ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition"
+                : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition";
+            document.getElementById("mode-btn-free").className = !structured
+                ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition"
+                : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition";
+            saveDraft();
+        }
+
+        function saveDraft() {
+            drafts[currentTopicId] = {
+                mode: quizInputMode,
+                pros: [0, 1, 2].map(i => document.getElementById(`pro-input-${i}`).value),
+                cons: [0, 1, 2].map(i => document.getElementById(`con-input-${i}`).value),
+                free: document.getElementById("free-summary-textarea").value
+            };
+            try { localStorage.setItem(STORAGE_KEYS.DRAFTS, JSON.stringify(drafts)); } catch (e) {}
+        }
+
+        function loadDraftIntoInputs() {
+            const d = drafts[currentTopicId];
+            if (!d) {
+                clearQuizInputs();
+                setQuizInputMode("structured");
+                return;
+            }
+            [0, 1, 2].forEach(i => {
+                document.getElementById(`pro-input-${i}`).value = d.pros?.[i] || "";
+                document.getElementById(`con-input-${i}`).value = d.cons?.[i] || "";
+            });
+            document.getElementById("free-summary-textarea").value = d.free || "";
+            setQuizInputMode(d.mode || "structured");
+        }
+
+        function clearQuizInputs() {
+            [0, 1, 2].forEach(i => {
+                document.getElementById(`pro-input-${i}`).value = "";
+                document.getElementById(`con-input-${i}`).value = "";
+            });
+            document.getElementById("free-summary-textarea").value = "";
+        }
+
+        function confirmAbandonQuiz() {
+            delete drafts[currentTopicId];
+            try { localStorage.setItem(STORAGE_KEYS.DRAFTS, JSON.stringify(drafts)); } catch (e) {}
+            clearQuizInputs();
+            closeModal("modal-abandon-quiz");
+            switchView("read");
+        }
+
+        async function submitQuizForGrading() {
+            const topic = getCurrentTopic();
+            let userTextForAI = "";
+            let combinedRawUserText = "";
+
+            if (quizInputMode === "structured") {
+                const pros = [0, 1, 2].map(i => document.getElementById(`pro-input-${i}`).value.trim());
+                const cons = [0, 1, 2].map(i => document.getElementById(`con-input-${i}`).value.trim());
+                combinedRawUserText = [...pros, ...cons].join(" ");
+                if (combinedRawUserText.trim().length < 10) {
+                    showToast("Complétez vos résumés avant de lancer la correction !");
+                    return;
+                }
+                userTextForAI = `RÉPONSES POUR :\n1) ${pros[0] || "(vide)"}\n2) ${pros[1] || "(vide)"}\n3) ${pros[2] || "(vide)"}\n\nRÉPONSES CONTRE :\n1) ${cons[0] || "(vide)"}\n2) ${cons[1] || "(vide)"}\n3) ${cons[2] || "(vide)"}`;
+            } else {
+                const free = document.getElementById("free-summary-textarea").value.trim();
+                combinedRawUserText = free;
+                if (free.length < 15) {
+                    showToast("Votre résumé est trop court pour être corrigé.");
+                    return;
+                }
+                userTextForAI = `RÉSUMÉ LIBRE DE L'UTILISATEUR :\n${free}`;
+            }
+
+            const btn = document.getElementById("btn-submit-quiz");
+            const prevHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>Correction argument par argument…</span>`;
+            lucide.createIcons();
+
+            const refListText = [
+                ...topic.pros.map((a, i) => `REF #${i + 1} (POUR #${i + 1}) : ${a.title} — ${a.explanation} [Expert : ${a.expert}]`),
+                ...topic.cons.map((a, i) => `REF #${i + 4} (CONTRE #${i + 1}) : ${a.title} — ${a.explanation} [Expert : ${a.expert}]`)
+            ].join("\n\n");
+
+            const gradingSystem = `Tu es un correcteur bienveillant d'esprit critique.
+Vérifie si l'utilisateur a restitué avec ses propres mots chacun des 6 arguments du débat (REF #1 à REF #6, peu importe l'ordre dans sa réponse).
+- Citer le nom exact de l'expert n'est PAS obligatoire : seule la compréhension de l'idée clé compte.
+- Une même idée répétée par l'utilisateur ne peut valider qu'un seul argument de référence.
+- Statuts possibles par argument :
+  * "valide" (1 pt) : l'idée essentielle est bien comprise et restituée.
+  * "partiel" (0.5 pt) : idée effleurée mais incomplète ou imprécise.
+  * "oublie" (0 pt) : idée absente de la réponse.
+- Pour chaque argument, précise avec bienveillance ce qui a été retenu ou ce qui manquait.`;
+
+            const payload = {
+                systemInstruction: { parts: [{ text: gradingSystem }] },
+                contents: [{
+                    role: "user",
+                    parts: [{ text: `Débat : "${topic.question}"\n\nARGUMENTS DE RÉFÉRENCE :\n${refListText}\n\nCOPIE DE L'UTILISATEUR :\n${userTextForAI}` }]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            globalFeedback: { type: "STRING" },
+                            evaluations: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        refIndex: { type: "INTEGER" },
+                                        status: { type: "STRING", enum: ["valide", "partiel", "oublie"] },
+                                        feedback: { type: "STRING" }
+                                    },
+                                    required: ["refIndex", "status", "feedback"]
+                                }
+                            }
+                        },
+                        required: ["globalFeedback", "evaluations"]
+                    }
+                }
+            };
+
+            try {
+                const res = await callGeminiAPI(payload);
+                const raw = res?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!raw) throw new Error("Vide");
+                const parsed = JSON.parse(raw);
+                renderGradingResults(topic, parsed, "Correction IA Gemini");
+            } catch (err) {
+                // Fallback local intelligent si réseau coupé ou absence temporaire de clé sur fichier local
+                const localGrading = runSmartOfflineFallbackGrader(topic, combinedRawUserText);
+                renderGradingResults(topic, localGrading, "Correction locale de secours (hors-ligne)");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = prevHTML;
+                lucide.createIcons();
+            }
+        }
+
+        /**
+         * Correcteur de secours hors-ligne basé sur la correspondance sémantique des mots-clés significatifs,
+         * garantissant que l'application ne bloque jamais l'utilisateur en cas de panne réseau.
+         */
+        function runSmartOfflineFallbackGrader(topic, userRawText) {
+            const normalize = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ");
+            const stopWords = new Set(["dans", "avec", "pour", "contre", "plus", "moins", "comme", "cette", "sont", "etre", "avoir", "faire", "leur", "leurs", "tout", "tous", "sans", "mais", "donc", "vers", "chez", "entre", "ainsi", "tres"]);
+            const userTokens = new Set(normalize(userRawText).split(/\s+/).filter(w => w.length >= 4 && !stopWords.has(w)));
+
+            const allRefs = [...topic.pros, ...topic.cons];
+            const evaluations = allRefs.map((ref, idx) => {
+                const refWords = normalize(`${ref.title} ${ref.explanation} ${ref.expert}`)
+                    .split(/\s+/)
+                    .filter(w => w.length >= 5 && !stopWords.has(w));
+                const uniqueRefWords = [...new Set(refWords)];
+                let hits = 0;
+                uniqueRefWords.forEach(rw => {
+                    for (const uw of userTokens) {
+                        if (uw.slice(0, 5) === rw.slice(0, 5)) {
+                            hits++;
+                            break;
+                        }
+                    }
+                });
+
+                let status = "oublie";
+                let feedback = `L'idée centrale (« ${ref.title} » défendue par ${ref.expert}) n'a pas été détectée dans votre synthèse.`;
+                if (hits >= 3) {
+                    status = "valide";
+                    feedback = `Bien retenu ! Vous avez restitué les notions clés de l'argument porté par ${ref.expert}.`;
+                } else if (hits >= 1) {
+                    status = "partiel";
+                    feedback = `Idée partiellement évoquée. Pensez à préciser le mécanisme clé : « ${ref.title} » (${ref.expert}).`;
+                }
+                return { refIndex: idx + 1, status, feedback };
+            });
+
+            return {
+                globalFeedback: "Évaluation réalisée par le module de secours hors-ligne (connectez Internet ou ajoutez une ⚙️ Clé IA Mobile pour une analyse sémantique fine par Gemini).",
+                evaluations
+            };
+        }
+
+        function renderGradingResults(topic, grading, graderLabel) {
+            const allRefs = [
+                ...topic.pros.map((a, i) => ({ ...a, side: "pro", label: `POUR #${i + 1}`, refIndex: i + 1 })),
+                ...topic.cons.map((a, i) => ({ ...a, side: "con", label: `CONTRE #${i + 1}`, refIndex: i + 4 }))
+            ];
+
+            const evalMap = {};
+            (grading.evaluations || []).forEach(e => { evalMap[e.refIndex] = e; });
+
+            let score = 0;
+            const breakdownHTML = allRefs.map(ref => {
+                const ev = evalMap[ref.refIndex] || { status: "oublie", feedback: "Argument manquant dans votre réponse." };
+                let badge = "";
+                let border = "";
+
+                if (ev.status === "valide") {
+                    score += 1;
+                    badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">✅ Retenu (1 pt)</span>`;
+                    border = "border-emerald-300 dark:border-emerald-800";
+                } else if (ev.status === "partiel") {
+                    score += 0.5;
+                    badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">⚠️ Partiel (0,5 pt)</span>`;
+                    border = "border-amber-300 dark:border-amber-800";
+                } else {
+                    badge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300">❌ Manquant (0 pt)</span>`;
+                    border = "border-rose-200 dark:border-rose-900/60";
+                }
+
+                const sideColor = ref.side === "pro" ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400";
+
+                return `
+                    <div class="rounded-3xl bg-white dark:bg-slate-900 border ${border} p-4 sm:p-5 space-y-2.5 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider ${sideColor}">${ref.label}</span>
+                            ${badge}
+                        </div>
+                        <h5 class="editorial-title font-bold text-lg text-slate-900 dark:text-white leading-snug">${escapeHTML(ref.title)}</h5>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            <strong>${escapeHTML(ref.expert)}</strong> — <em>${escapeHTML(ref.media)}</em> (${escapeHTML(ref.date)})
+                        </p>
+                        <div class="rounded-2xl bg-stone-50 dark:bg-slate-950 p-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 border border-stone-200/80 dark:border-slate-800 leading-relaxed">
+                            ${escapeHTML(ev.feedback)}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            const validatedNow = score >= 5;
+            const prevBest = progress[topic.id]?.bestScore ?? 0;
+            progress[topic.id] = {
+                validated: Boolean(progress[topic.id]?.validated || validatedNow),
+                bestScore: Math.max(prevBest, score),
+                updatedAt: new Date().toISOString()
+            };
+            saveProgress();
+            renderAllCurrentTopic();
+
+            const card = document.getElementById("result-summary-card");
+            const badgeEl = document.getElementById("result-badge");
+            const titleEl = document.getElementById("result-title");
+
+            if (validatedNow) {
+                card.className = "rounded-3xl p-6 border shadow-sm space-y-4 bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800";
+                badgeEl.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-600 text-white";
+                badgeEl.textContent = "🏆 Débat Validé";
+                titleEl.textContent = score === 6 ? "Sans-faute remarquable !" : "Sujet maîtrisé avec nuance !";
+            } else {
+                card.className = "rounded-3xl p-6 border shadow-sm space-y-4 bg-amber-50/80 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800";
+                badgeEl.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-amber-600 text-white";
+                badgeEl.textContent = "📚 Encore un petit effort";
+                titleEl.textContent = "Consultez les points manquants ci-dessous";
+            }
+
+            document.getElementById("result-score-number").textContent = `${formatScore(score)}/6`;
+            document.getElementById("result-global-comment").textContent = grading.globalFeedback || "";
+            document.getElementById("result-grader-source").textContent = graderLabel;
+            document.getElementById("result-breakdown-list").innerHTML = breakdownHTML;
+
+            switchView("results");
+        }
+
+        // =====================================================================
+        // MODALES CATALOGUE, INSTALLATION PWA & EXPORT HTML
+        // =====================================================================
+        function openTopicsModal() {
+            const container = document.getElementById("topics-modal-list");
+            container.innerHTML = topics.map(t => {
+                const p = progress[t.id];
+                const active = t.id === currentTopicId;
+                let badge = `<span class="text-[11px] font-semibold text-slate-400">Non tenté</span>`;
+                if (p?.validated) {
+                    badge = `<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">✅ Validé (${formatScore(p.bestScore)}/6)</span>`;
+                } else if (p?.bestScore !== undefined) {
+                    badge = `<span class="text-xs font-semibold text-amber-600 dark:text-amber-400">Record : ${formatScore(p.bestScore)}/6</span>`;
+                }
+
+                return `
+                    <button onclick="selectTopic('${t.id}')" class="w-full text-left p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${
+                        active
+                            ? "bg-indigo-50/80 dark:bg-indigo-950/40 border-indigo-400 dark:border-indigo-700"
+                            : "bg-stone-50/80 dark:bg-slate-950/60 border-stone-200 dark:border-slate-800 hover:bg-stone-100 dark:hover:bg-slate-800"
+                    }">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-stone-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHTML(t.category)}</span>
+                                ${t.isAI ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300">✨ IA</span>` : ""}
+                            </div>
+                            <p class="editorial-title font-bold text-base text-slate-900 dark:text-white leading-snug">${escapeHTML(t.question)}</p>
+                            <div>${badge}</div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0 mt-1"></i>
+                    </button>
+                `;
+            }).join("");
+
+            openModal("modal-topics");
+            lucide.createIcons();
+        }
+
+        function openInstallModal() {
+            openModal("modal-install");
+        }
+
+        async function triggerNativeInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            document.getElementById("btn-native-pwa").classList.add("hidden");
+            closeModal("modal-install");
+        }
+
+        function downloadStandaloneHTML() {
+            const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "controverse-app.html";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Application téléchargée (.html) !");
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove("hidden");
+            el.classList.add("flex");
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add("hidden");
+            el.classList.remove("flex");
+        }
+
+        // =====================================================================
+        // UTILITAIRES
+        // =====================================================================
+        let toastTimeout = null;
+        function showToast(msg) {
+            const box = document.getElementById("toast-box");
+            document.getElementById("toast-message").textContent = msg;
+            box.classList.remove("hidden");
+            box.classList.add("flex");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add("hidden");
+                box.classList.remove("flex");
+            }, 3500);
+        }
+
+        function formatScore(n) {
+            return Number.isInteger(n) ? String(n) : String(n).replace(".", ",");
+        }
+
+        function escapeHTML(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
