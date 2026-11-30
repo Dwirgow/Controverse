@@ -2,7 +2,7 @@
 <html lang="fr" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Controverse — Débats d'Actualité & Esprit Critique</title>
     <meta name="description" content="Application mobile d'esprit critique : débats d'actualité sourcés (Pour/Contre), approfondissement et validation mémoire par IA.">
 
@@ -11,12 +11,12 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Controverse">
-    <meta name="theme-color" content="#f8f7f4" id="meta-theme-color">
+    <meta name="theme-color" content="#eef1f7" id="meta-theme-color">
 
     <!-- Polices : Inter (UI ultra-lisible) & Newsreader (Titrage éditorial presse de référence) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -26,24 +26,33 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                        serif: ['Newsreader', 'Georgia', 'serif']
-                    }
+                        sans: ['Instrument Sans', 'system-ui', 'sans-serif'],
+                        serif: ['Bricolage Grotesque', 'system-ui', 'sans-serif']
+                    },
+                    colors: {
+                        blue:   { 50:'#eef3ff',100:'#dde7ff',200:'#bfd1ff',300:'#94b0ff',400:'#6385fb',500:'#3d5ef2',600:'#2745d6',700:'#1f37ac',800:'#1d3088',900:'#1b2b6b',950:'#121a42' },
+                        amber:  { 50:'#fff3ea',100:'#ffe3cf',200:'#ffc79e',300:'#ffa465',400:'#ff7d2e',500:'#f45d0c',600:'#d94805',700:'#b33608',800:'#8f2c0d',900:'#74270f',950:'#3f1105' },
+                        indigo: { 50:'#f1f3f9',100:'#e3e7f2',200:'#c8cfe3',300:'#a1acca',400:'#8c9acb',500:'#4a5890',600:'#243064',700:'#1b2550',800:'#141b3b',900:'#0e1329',950:'#090d1e' },
+                        violet: { 50:'#f1f3f9',100:'#e3e7f2',200:'#c8cfe3',300:'#a1acca',400:'#8c9acb',500:'#4a5890',600:'#243064',700:'#1b2550',800:'#141b3b',900:'#0e1329',950:'#090d1e' },
+                        stone:  { 50:'#f5f7fb',100:'#e9edf5',200:'#d9dfeb',300:'#bcc5d8',400:'#98a3bd',500:'#75809b',600:'#5a647d',700:'#444c61',800:'#2c3243',900:'#1a1e2b',950:'#0f121b' }
+                    },
+                    borderRadius: { '2xl': '0.75rem', '3xl': '1rem' }
                 }
             }
         };
     </script>
 
     <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.468.0"></script>
 
     <style>
         body {
             -webkit-tap-highlight-color: transparent;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Instrument Sans', system-ui, sans-serif;
         }
         .editorial-title {
-            font-family: 'Newsreader', Georgia, serif;
+            font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+            letter-spacing: -0.02em;
         }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -59,14 +68,28 @@
         .animate-fade-up {
             animation: fadeUp 0.25s ease-out forwards;
         }
+        header.sticky { padding-top: env(safe-area-inset-top, 0px); }
+        #bottom-action-bar { padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px)) !important; }
+        @media (max-width: 640px) { input, textarea, select { font-size: 16px !important; } }
+        :focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) {
+            .animate-fade-up { animation: none !important; }
+            html { scroll-behavior: auto !important; }
+        }
+        #topic-hero { position: relative; overflow: hidden; padding-top: calc(1.25rem + 6px); }
+        #topic-hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px;
+            background: linear-gradient(90deg, #2745d6 50%, #f45d0c 50%); }
+        .shadow-sm { box-shadow: none !important; }
+        .uppercase { text-transform: none !important; }
+        .tracking-wider, .tracking-wide { letter-spacing: 0 !important; }
     </style>
 </head>
-<body class="bg-[#f8f7f4] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-28 transition-colors duration-200 selection:bg-indigo-600 selection:text-white">
+<body class="bg-[#eef1f7] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-28 transition-colors duration-200 selection:bg-indigo-600 selection:text-white">
 
     <!-- ========================================================= -->
     <!-- EN-TÊTE FIXE STYLE ÉDITORIAL MOBILE-FIRST                 -->
     <!-- ========================================================= -->
-    <header class="sticky top-0 z-30 bg-[#f8f7f4]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-stone-200/90 dark:border-slate-800">
+    <header class="sticky top-0 z-30 bg-[#eef1f7]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-stone-200/90 dark:border-slate-800">
         <div class="max-w-3xl mx-auto px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2">
             <!-- Marque & Retour rapide -->
             <button onclick="switchView('read')" class="flex items-center gap-2.5 min-w-0 text-left group">
@@ -123,7 +146,7 @@
                 <span>Tirer au hasard</span>
             </button>
 
-            <button onclick="openNewDebateModal()" id="btn-open-ai-debate" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-xs sm:text-sm shadow-sm active:scale-[0.98] transition">
+            <button onclick="openNewDebateModal()" id="btn-open-ai-debate" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-sm active:scale-[0.98] transition">
                 <span>✨</span>
                 <span>Nouveau débat IA</span>
             </button>
@@ -164,7 +187,7 @@
             </div>
 
             <div class="space-y-2.5">
-                <h2 id="topic-question" class="editorial-title text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                <h2 id="topic-question" class="editorial-title text-3xl sm:text-[2.6rem] font-extrabold text-slate-900 dark:text-white leading-[1.08]">
                     Est-ce que l'IA va remplacer l'humain ?
                 </h2>
                 <p id="topic-context" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -196,7 +219,7 @@
                     <button onclick="setArgFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm">
                         Tous (6)
                     </button>
-                    <button onclick="setArgFilter('pro')" id="filter-pro" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-800 dark:text-emerald-400 transition">
+                    <button onclick="setArgFilter('pro')" id="filter-pro" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-800 dark:text-blue-400 transition">
                         Pour (3)
                     </button>
                     <button onclick="setArgFilter('con')" id="filter-con" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-800 dark:text-amber-400 transition">
@@ -208,9 +231,9 @@
             <!-- Colonne Arguments POUR -->
             <div id="section-pros" class="space-y-3">
                 <div class="flex items-center gap-2 px-1 pt-1">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
-                        Arguments POUR (3 prises de position sourcées)
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-blue-800 dark:text-blue-400">
+                        Pour : 3 prises de position sourcées
                     </h3>
                 </div>
                 <div id="pros-list" class="space-y-3"></div>
@@ -221,7 +244,7 @@
                 <div class="flex items-center gap-2 px-1 pt-1">
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>
                     <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-400">
-                        Arguments CONTRE (3 prises de position sourcées)
+                        Contre : 3 prises de position sourcées
                     </h3>
                 </div>
                 <div id="cons-list" class="space-y-3"></div>
@@ -500,7 +523,7 @@
     <!-- ========================================================= -->
     <!-- BARRE D'ACTION FIXE EN BAS (ERGONOMIE AU POUCE)           -->
     <!-- ========================================================= -->
-    <div id="bottom-action-bar" class="fixed bottom-0 inset-x-0 z-20 bg-[#f8f7f4]/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-stone-200 dark:border-slate-800 p-3 sm:p-4">
+    <div id="bottom-action-bar" class="fixed bottom-0 inset-x-0 z-20 bg-[#eef1f7]/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-stone-200 dark:border-slate-800 p-3 sm:p-4">
         <div class="max-w-3xl mx-auto flex items-center gap-2.5">
             <!-- Mode Lecture / Approfondissement : Passer au Quiz -->
             <button id="btn-start-quiz" onclick="switchView('quiz')" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-center gap-2.5 active:scale-[0.99] transition">
@@ -529,7 +552,7 @@
                         <p class="text-xs text-slate-500 dark:text-slate-400">3 Pour & 3 Contre sourcés + dossier d'approfondissement</p>
                     </div>
                 </div>
-                <button onclick="closeModal('modal-new-debate')" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500">
+                <button onclick="closeModal('modal-new-debate')" aria-label="Fermer" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -594,7 +617,7 @@
                         <p class="text-xs text-slate-500 dark:text-slate-400">Utiliser l'IA à 100 % sur votre téléphone</p>
                     </div>
                 </div>
-                <button onclick="closeModal('modal-apikey')" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500">
+                <button onclick="closeModal('modal-apikey')" aria-label="Fermer" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -623,7 +646,7 @@
                     </div>
                     <div class="relative">
                         <input id="mobile-apikey-input" type="password" placeholder="AIzaSy..." class="w-full rounded-2xl bg-stone-50 dark:bg-slate-950 border border-stone-200 dark:border-slate-700 pl-4 pr-11 py-3 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white p-1">
+                        <button type="button" onclick="toggleApiKeyVisibility()" aria-label="Afficher ou masquer la clé" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white p-1">
                             <i data-lucide="eye" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -657,7 +680,7 @@
                     <h3 class="font-extrabold text-lg">Catalogue des controverses</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400">Vos débats pré-chargés et générés par l'IA</p>
                 </div>
-                <button onclick="closeModal('modal-topics')" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500">
+                <button onclick="closeModal('modal-topics')" aria-label="Fermer" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -680,7 +703,7 @@
                         <p class="text-xs text-slate-500 dark:text-slate-400">2 façons simples d'en profiter sur mobile</p>
                     </div>
                 </div>
-                <button onclick="closeModal('modal-install')" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500">
+                <button onclick="closeModal('modal-install')" aria-label="Fermer" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -1058,6 +1081,10 @@
         let quizInputMode = "structured";
         let deferredInstallPrompt = null;
 
+        function refreshIcons() {
+            try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+        }
+
         // =====================================================================
         // INITIALISATION
         // =====================================================================
@@ -1068,7 +1095,7 @@
             updateApiKeyStatusUI();
             renderAllCurrentTopic();
             updateHeaderCounters();
-            lucide.createIcons();
+            refreshIcons();
         });
 
         window.addEventListener("beforeinstallprompt", (e) => {
@@ -1099,7 +1126,7 @@
                 description: "Débats d'actualité sourcés, approfondissement et quiz mémoire IA",
                 start_url: ".",
                 display: "standalone",
-                background_color: "#f8f7f4",
+                background_color: "#eef1f7",
                 theme_color: "#0f172a",
                 icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
             };
@@ -1114,7 +1141,8 @@
         // THÈME CLAIR / SOMBRE
         // =====================================================================
         function initTheme() {
-            const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+            let saved = null;
+            try { saved = localStorage.getItem(STORAGE_KEYS.THEME); } catch (e) {}
             const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
             applyTheme(saved ? saved === "dark" : prefersDark);
         }
@@ -1122,13 +1150,13 @@
         function toggleTheme() {
             const nextDark = !document.documentElement.classList.contains("dark");
             applyTheme(nextDark);
-            localStorage.setItem(STORAGE_KEYS.THEME, nextDark ? "dark" : "light");
+            try { localStorage.setItem(STORAGE_KEYS.THEME, nextDark ? "dark" : "light"); } catch (e) {}
         }
 
         function applyTheme(isDark) {
             document.documentElement.classList.toggle("dark", isDark);
             const meta = document.getElementById("meta-theme-color");
-            if (meta) meta.setAttribute("content", isDark ? "#020617" : "#f8f7f4");
+            if (meta) meta.setAttribute("content", isDark ? "#020617" : "#eef1f7");
         }
 
         // =====================================================================
@@ -1216,7 +1244,7 @@
                     banner.innerHTML = `<i data-lucide="sparkles" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i><div class="text-xs leading-relaxed"><strong>Mode Aperçu Gemini connecté :</strong> l'IA fonctionne automatiquement ici. Ajoutez une clé uniquement si vous exportez l'application seule sur votre téléphone.</div>`;
                 }
             }
-            lucide.createIcons();
+            refreshIcons();
         }
 
         function openApiKeyModal() {
@@ -1241,7 +1269,7 @@
             const prev = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Vérification...</span>`;
-            lucide.createIcons();
+            refreshIcons();
 
             try {
                 localStorage.setItem(STORAGE_KEYS.MOBILE_API_KEY, val);
@@ -1257,7 +1285,7 @@
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = prev;
-                lucide.createIcons();
+                refreshIcons();
             }
         }
 
@@ -1279,14 +1307,19 @@
             let lastError = null;
 
             for (const modelName of modelsToTry) {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${keyToUse}`;
+                const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+                const useHeaderKey = keyToUse.length > 10 && keyToUse === getMobileApiKey();
+                const url = useHeaderKey ? baseUrl : `${baseUrl}?key=${keyToUse}`;
+                const headers = useHeaderKey
+                    ? { "Content-Type": "application/json", "x-goog-api-key": keyToUse }
+                    : { "Content-Type": "application/json" };
                 let delay = 1000;
 
                 for (let attempt = 0; attempt <= maxRetries; attempt++) {
                     try {
                         const res = await fetch(url, {
                             method: "POST",
-                            headers: { "Content-Type": "application/json" },
+                            headers,
                             body: JSON.stringify(payload)
                         });
 
@@ -1358,7 +1391,7 @@
 
             // Pré-rendu des 4 volets "Approfondir le sujet"
             renderDeepDiveContent(topic);
-            lucide.createIcons();
+            refreshIcons();
         }
 
         function renderArgCard(arg, side, idx, topicId) {
@@ -1367,20 +1400,20 @@
             const checked = memorizedMap[topicId]?.has(key);
 
             const borderCls = isPro
-                ? "border-emerald-200/90 dark:border-emerald-900/60"
+                ? "border-blue-200/90 dark:border-blue-900/60"
                 : "border-amber-200/90 dark:border-amber-900/60";
             const badgeCls = isPro
-                ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+                ? "bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-300"
                 : "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300";
             const metaBg = isPro
-                ? "bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-200/70 dark:border-emerald-900/50"
+                ? "bg-blue-50/60 dark:bg-blue-950/30 border-blue-200/70 dark:border-blue-900/50"
                 : "bg-amber-50/60 dark:bg-amber-950/30 border-amber-200/70 dark:border-amber-900/50";
 
             return `
-                <article class="rounded-3xl bg-white dark:bg-slate-900 border ${borderCls} p-4 sm:p-5 shadow-sm space-y-3.5">
+                <article class="rounded-3xl bg-white dark:bg-slate-900 border border-l-4 ${borderCls} ${isPro ? 'border-l-blue-600' : 'border-l-amber-600'} p-4 sm:p-5 space-y-3.5">
                     <div class="flex items-center justify-between gap-2">
                         <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold tracking-wide ${badgeCls}">
-                            ${isPro ? `POUR #${idx + 1}` : `CONTRE #${idx + 1}`}
+                            ${isPro ? `Pour ${idx + 1}` : `Contre ${idx + 1}`}
                         </span>
                         <button onclick="toggleMemorized('${side}', ${idx})" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
                             checked
@@ -1396,7 +1429,7 @@
                         <h4 class="editorial-title font-bold text-lg sm:text-xl text-slate-900 dark:text-white leading-snug">
                             ${escapeHTML(arg.title)}
                         </h4>
-                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <p class="text-[15px] text-slate-700 dark:text-slate-200 leading-[1.65]">
                             ${escapeHTML(arg.explanation)}
                         </p>
                     </div>
@@ -1416,6 +1449,7 @@
                             <p><strong class="text-slate-800 dark:text-slate-200">Date :</strong> <span class="font-medium text-slate-600 dark:text-slate-300">${escapeHTML(arg.date)}</span></p>
                         </div>
                     </div>
+                ${topics.find(t => t.id === topicId)?.isAI ? `<p class="text-[11px] text-slate-400 leading-snug">Dossier généré par IA : vérifiez l'expert, la source et la date dans l'onglet « Vraies sources ».</p>` : ""}
                 </article>
             `;
         }
@@ -1442,8 +1476,8 @@
                 ? "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm"
                 : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition";
             document.getElementById("filter-pro").className = argFilter === "pro"
-                ? "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow-sm"
-                : "px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-800 dark:text-emerald-400 transition";
+                ? "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-blue-600 text-white shadow-sm"
+                : "px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-800 dark:text-blue-400 transition";
             document.getElementById("filter-con").className = argFilter === "con"
                 ? "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-600 text-white shadow-sm"
                 : "px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-800 dark:text-amber-400 transition";
@@ -1516,8 +1550,8 @@
 
             // Volet C : Explorer les 6 sources originales en 1 clic (YouTube, Google News, Scholar)
             const allInterventions = [
-                ...topic.pros.map((a, i) => ({ ...a, badge: `POUR #${i + 1}`, badgeCls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" })),
-                ...topic.cons.map((a, i) => ({ ...a, badge: `CONTRE #${i + 1}`, badgeCls: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" }))
+                ...topic.pros.map((a, i) => ({ ...a, badge: `Pour ${i + 1}`, badgeCls: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300" })),
+                ...topic.cons.map((a, i) => ({ ...a, badge: `Contre ${i + 1}`, badgeCls: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" }))
             ];
 
             document.getElementById("deep-sources-cards").innerHTML = allInterventions.map(item => {
@@ -1613,7 +1647,8 @@
 
             const sendBtn = document.getElementById("btn-send-qa");
             sendBtn.disabled = true;
-            qaHistoryMap[topic.id].push({ role: "ai", text: "Recherche et synthèse en cours…" });
+            const pendingMsg = { role: "ai", text: "Recherche et synthèse en cours…" };
+            qaHistoryMap[topic.id].push(pendingMsg);
             renderQAThread(topic.id);
 
             const contextSummary = [
@@ -1637,17 +1672,9 @@
                 });
 
                 const answer = res?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-                qaHistoryMap[topic.id].pop();
-                qaHistoryMap[topic.id].push({
-                    role: "ai",
-                    text: answer || buildLocalFallbackAnswer(topic, questionText)
-                });
+                pendingMsg.text = answer || buildLocalFallbackAnswer(topic, questionText);
             } catch (err) {
-                qaHistoryMap[topic.id].pop();
-                qaHistoryMap[topic.id].push({
-                    role: "ai",
-                    text: buildLocalFallbackAnswer(topic, questionText)
-                });
+                pendingMsg.text = buildLocalFallbackAnswer(topic, questionText);
                 if (isRunningStandaloneFile() && !getMobileApiKey()) {
                     showToast("Mode hors-ligne utilisé. Ajoutez une Clé IA Mobile en haut pour des réponses IA illimitées !");
                 }
@@ -1706,7 +1733,7 @@
                 loadDraftIntoInputs();
             }
 
-            lucide.createIcons();
+            refreshIcons();
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
@@ -1751,7 +1778,7 @@
                 showToast("Saisissez un thème ou cliquez sur le bouton aléatoire !");
                 return;
             }
-            generateAIDebate(val);
+            generateAIDebate(val.slice(0, 200));
         }
 
         async function generateAIDebate(customTheme = "") {
@@ -1849,6 +1876,9 @@ Génère un dossier de débat complet en français comprenant :
                 const raw = res?.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (!raw) throw new Error("Réponse vide");
                 const parsed = JSON.parse(raw);
+                if (!parsed.question || (parsed.pros?.length || 0) < 3 || (parsed.cons?.length || 0) < 3 || !parsed.deepDive) {
+                    throw new Error("Dossier incomplet");
+                }
 
                 const newDebate = {
                     id: "ai-" + Date.now(),
@@ -1966,11 +1996,11 @@ Génère un dossier de débat complet en français comprenant :
             const prevHTML = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>Correction argument par argument…</span>`;
-            lucide.createIcons();
+            refreshIcons();
 
             const refListText = [
-                ...topic.pros.map((a, i) => `REF #${i + 1} (POUR #${i + 1}) : ${a.title} — ${a.explanation} [Expert : ${a.expert}]`),
-                ...topic.cons.map((a, i) => `REF #${i + 4} (CONTRE #${i + 1}) : ${a.title} — ${a.explanation} [Expert : ${a.expert}]`)
+                ...topic.pros.map((a, i) => `REF #${i + 1} (Pour ${i + 1}) : ${a.title} — ${a.explanation} [Expert : ${a.expert}]`),
+                ...topic.cons.map((a, i) => `REF #${i + 4} (Contre ${i + 1}) : ${a.title} — ${a.explanation} [Expert : ${a.expert}]`)
             ].join("\n\n");
 
             const gradingSystem = `Tu es un correcteur bienveillant d'esprit critique.
@@ -2026,7 +2056,7 @@ Vérifie si l'utilisateur a restitué avec ses propres mots chacun des 6 argumen
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = prevHTML;
-                lucide.createIcons();
+                refreshIcons();
             }
         }
 
@@ -2075,8 +2105,8 @@ Vérifie si l'utilisateur a restitué avec ses propres mots chacun des 6 argumen
 
         function renderGradingResults(topic, grading, graderLabel) {
             const allRefs = [
-                ...topic.pros.map((a, i) => ({ ...a, side: "pro", label: `POUR #${i + 1}`, refIndex: i + 1 })),
-                ...topic.cons.map((a, i) => ({ ...a, side: "con", label: `CONTRE #${i + 1}`, refIndex: i + 4 }))
+                ...topic.pros.map((a, i) => ({ ...a, side: "pro", label: `Pour ${i + 1}`, refIndex: i + 1 })),
+                ...topic.cons.map((a, i) => ({ ...a, side: "con", label: `Contre ${i + 1}`, refIndex: i + 4 }))
             ];
 
             const evalMap = {};
@@ -2101,7 +2131,7 @@ Vérifie si l'utilisateur a restitué avec ses propres mots chacun des 6 argumen
                     border = "border-rose-200 dark:border-rose-900/60";
                 }
 
-                const sideColor = ref.side === "pro" ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400";
+                const sideColor = ref.side === "pro" ? "text-blue-700 dark:text-blue-400" : "text-amber-700 dark:text-amber-400";
 
                 return `
                     <div class="rounded-3xl bg-white dark:bg-slate-900 border ${border} p-4 sm:p-5 space-y-2.5 shadow-sm">
@@ -2189,7 +2219,7 @@ Vérifie si l'utilisateur a restitué avec ses propres mots chacun des 6 argumen
             }).join("");
 
             openModal("modal-topics");
-            lucide.createIcons();
+            refreshIcons();
         }
 
         function openInstallModal() {
@@ -2206,7 +2236,9 @@ Vérifie si l'utilisateur a restitué avec ses propres mots chacun des 6 argumen
         }
 
         function downloadStandaloneHTML() {
-            const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const clone = document.documentElement.cloneNode(true);
+            clone.querySelectorAll('link[rel="manifest"], link[rel="apple-touch-icon"]').forEach(n => n.remove());
+            const html = "<!DOCTYPE html>\n" + clone.outerHTML;
             const blob = new Blob([html], { type: "text/html;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -2219,17 +2251,43 @@ Vérifie si l'utilisateur a restitué avec ses propres mots chacun des 6 argumen
             showToast("Application téléchargée (.html) !");
         }
 
+        let lastFocusedBeforeModal = null;
+
         function openModal(id) {
             const el = document.getElementById(id);
+            lastFocusedBeforeModal = document.activeElement;
+            el.setAttribute("role", "dialog");
+            el.setAttribute("aria-modal", "true");
+            el.setAttribute("tabindex", "-1");
             el.classList.remove("hidden");
             el.classList.add("flex");
+            document.body.style.overflow = "hidden";
+            el.focus({ preventScroll: true });
         }
 
         function closeModal(id) {
             const el = document.getElementById(id);
+            const wasOpen = !el.classList.contains("hidden");
             el.classList.add("hidden");
             el.classList.remove("flex");
+            if (!document.querySelector('[id^="modal-"]:not(.hidden)')) {
+                document.body.style.overflow = "";
+            }
+            if (wasOpen && lastFocusedBeforeModal && lastFocusedBeforeModal.focus) {
+                lastFocusedBeforeModal.focus({ preventScroll: true });
+            }
         }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") return;
+            const open = [...document.querySelectorAll('[id^="modal-"]:not(.hidden)')].pop();
+            if (open) closeModal(open.id);
+        });
+
+        document.addEventListener("click", (e) => {
+            const t = e.target;
+            if (t.id && t.id.startsWith("modal-") && !t.classList.contains("hidden")) closeModal(t.id);
+        });
 
         // =====================================================================
         // UTILITAIRES
